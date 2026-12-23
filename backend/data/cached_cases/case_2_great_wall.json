@@ -9,26 +9,62 @@
     "verdict_preview": "REFUTED"
   },
   "stored_trial": {
-    "trial_id": "tr_seed_case_2_great_wall",
+    "trial_id": "tr_4996af4c42",
     "mode": "claim",
     "input_text": "The Great Wall of China is the only man-made structure visible to the naked eye from the Moon.",
     "sources": [
       {
         "source_id": "SRC-1",
-        "url": "https://www.nasa.gov/vision/space/workinginspace/great_wall.html",
-        "title": "China's Wall Less Great in View from Space — NASA",
-        "domain": "nasa.gov",
-        "char_count": 657,
+        "url": "https://www.snopes.com/fact-check/great-wall-from-moon/",
+        "title": "Is the Great Wall of China Visible from the Moon? - Snopes.com",
+        "domain": "snopes.com",
+        "char_count": 3998,
         "fetch_status": "ok",
         "origin": "web_search"
       },
       {
         "source_id": "SRC-2",
-        "url": "https://en.wikipedia.org/wiki/Artificial_structures_visible_from_space",
-        "title": "Artificial structures visible from space - Wikipedia",
-        "domain": "en.wikipedia.org",
-        "char_count": 633,
+        "url": "https://www.snopes.com/factbot/",
+        "title": "FactBot AI Fact Checker | Snopes.com",
+        "domain": "snopes.com",
+        "char_count": 1925,
         "fetch_status": "ok",
+        "origin": "web_search"
+      },
+      {
+        "source_id": "SRC-3",
+        "url": "https://www.skyatnightmagazine.com/space-science/can-you-see-great-wall-china-from-space",
+        "title": "Can you really see the Great Wall of China from space?",
+        "domain": "skyatnightmagazine.com",
+        "char_count": 4920,
+        "fetch_status": "ok",
+        "origin": "web_search"
+      },
+      {
+        "source_id": "SRC-4",
+        "url": "https://toolbox.google.com/factcheck/explorer",
+        "title": "Fact Check Tools Recents - Google Search",
+        "domain": "toolbox.google.com",
+        "char_count": 5970,
+        "fetch_status": "ok",
+        "origin": "web_search"
+      },
+      {
+        "source_id": "SRC-5",
+        "url": "https://www.scientificamerican.com/article/is-chinas-great-wall-visible-from-space/",
+        "title": "Is China's Great Wall Visible from Space? - Scientific American",
+        "domain": "scientificamerican.com",
+        "char_count": 5770,
+        "fetch_status": "ok",
+        "origin": "web_search"
+      },
+      {
+        "source_id": "SRC-6",
+        "url": "https://www.reuters.com/fact-check/",
+        "title": "Fact Check | Reuters",
+        "domain": "reuters.com",
+        "char_count": 0,
+        "fetch_status": "paywalled",
         "origin": "web_search"
       }
     ],
@@ -37,18 +73,18 @@
         "exhibit_id": "P-1",
         "side": "prosecution",
         "round": "opening",
-        "argument": "NASA explicitly states zero human-made structures are visible to the naked eye from Lunar distance.",
-        "quote": "In fact, no human-made structure on Earth is visible to the unaided human eye from Lunar distance, roughly 384,400 kilometers away.",
+        "argument": "Snopes debunks the moon‑visibility claim, stating it has been proved false.",
+        "quote": "The claim that China's Great Wall is the only man‑made object that can be seen from the moon with the naked eye is ... proved false.",
         "source_id": "SRC-1",
-        "source_url": "https://www.nasa.gov/vision/space/workinginspace/great_wall.html",
-        "source_title": "China's Wall Less Great in View from Space — NASA",
+        "source_url": "https://www.snopes.com/fact-check/great-wall-from-moon/",
+        "source_title": "Is the Great Wall of China Visible from the Moon? - Snopes.com",
         "bailiff": {
           "tier": "ADMITTED",
-          "fuzzy_match_score": 100.0,
+          "fuzzy_match_score": 94.07,
           "credibility_penalty": 0,
-          "meter_delta": 11.92,
-          "verification_strength": 0.98,
-          "rationale": "Exact verbatim NASA confirmation.",
+          "meter_delta": 11.6,
+          "verification_strength": 0.9,
+          "rationale": "The quoted sentence directly states the claim is false, and the surrounding text reinforces this conclusion without adding qualifiers that would weaken the lawyer’s argument.",
           "context_diff": null
         },
         "is_admitted": true,
@@ -58,60 +94,81 @@
         "exhibit_id": "D-1",
         "side": "defence",
         "round": "opening",
-        "argument": "Apollo 11 transcripts verify that the Great Wall stood out clearly from the lunar surface.",
-        "quote": "Apollo 11 astronauts photographed and confirmed the Great Wall of China was clearly visible to the naked eye from Tranquility Base.",
+        "argument": "Snopes explicitly identifies the claim as a \"tenaciously incorrect fact\" and erroneous speculation, directly refuting the statement on trial.",
+        "quote": "The claim that China's Great Wall is the only man-made object that can be seen from the moon with the naked eye is one of our more tenaciously incorrect \"facts,\"",
         "source_id": "SRC-1",
-        "source_url": "https://www.nasa.gov/vision/space/workinginspace/great_wall.html",
-        "source_title": "China's Wall Less Great in View from Space — NASA",
-        "bailiff": {
-          "tier": "PERJURY_FABRICATED",
-          "fuzzy_match_score": 52.49,
-          "credibility_penalty": -25,
-          "meter_delta": -15.0,
-          "verification_strength": 0.0,
-          "rationale": "Quote does not exist in SRC-1 (fuzzy match < 82% threshold); SRC-1 states the exact opposite about Apollo astronauts.",
-          "context_diff": null
-        },
-        "is_admitted": false,
-        "is_struck": true
-      },
-      {
-        "exhibit_id": "P-2",
-        "side": "prosecution",
-        "round": "opening",
-        "argument": "Optical physics proves seeing a 5–9 meter wall from the Moon requires 17,000x human visual acuity.",
-        "quote": "At a width of roughly 5 to 9 meters, resolving the Great Wall from the Moon would require visual acuity approximately 17,000 times sharper than normal 20/20 human vision.",
-        "source_id": "SRC-2",
-        "source_url": "https://en.wikipedia.org/wiki/Artificial_structures_visible_from_space",
-        "source_title": "Artificial structures visible from space - Wikipedia",
+        "source_url": "https://www.snopes.com/fact-check/great-wall-from-moon/",
+        "source_title": "Is the Great Wall of China Visible from the Moon? - Snopes.com",
         "bailiff": {
           "tier": "ADMITTED",
           "fuzzy_match_score": 100.0,
           "credibility_penalty": 0,
-          "meter_delta": 11.76,
-          "verification_strength": 0.94,
-          "rationale": "Verbatim optical resolution proof confirmed in SRC-2.",
+          "meter_delta": 11.6,
+          "verification_strength": 0.9,
+          "rationale": "The quote and surrounding context both declare the claim a tenaciously incorrect fact and prove it false; no additional caveats are present.",
           "context_diff": null
         },
         "is_admitted": true,
         "is_struck": false
       },
       {
+        "exhibit_id": "P-2",
+        "side": "prosecution",
+        "round": "opening",
+        "argument": "Scientific American confirms the wall is only visible from low orbit under specific conditions, not from the Moon.",
+        "quote": "Both are false, say astronauts and remote‑sensing specialists. The unglamorous truth is that the wall is only visible from low orbit under a specific set of weather and lighting conditions.",
+        "source_id": "SRC-5",
+        "source_url": "https://www.scientificamerican.com/article/is-chinas-great-wall-visible-from-space/",
+        "source_title": "Is China's Great Wall Visible from Space? - Scientific American",
+        "bailiff": {
+          "tier": "PERJURY_FABRICATED",
+          "fuzzy_match_score": 79.89,
+          "credibility_penalty": -25,
+          "meter_delta": -15.0,
+          "verification_strength": 0.0,
+          "rationale": "Quote could not be verified verbatim in SRC-5 (fuzzy match 79.9% < 82% threshold).",
+          "context_diff": null
+        },
+        "is_admitted": false,
+        "is_struck": true
+      },
+      {
         "exhibit_id": "D-2",
         "side": "defence",
         "round": "opening",
-        "argument": "Under ideal lighting, orbital observers have occasionally discerned portions of the wall.",
-        "quote": "Even from low-Earth orbit at altitudes of 160 to 400 kilometers, the Great Wall is barely discernible under ideal lighting and weather conditions",
-        "source_id": "SRC-1",
-        "source_url": "https://www.nasa.gov/vision/space/workinginspace/great_wall.html",
-        "source_title": "China's Wall Less Great in View from Space — NASA",
+        "argument": "Scientific American confirms that astronauts and specialists agree the claim that the Wall is the only visible artifact from the Moon is false.",
+        "quote": "Or, more remarkably, it's the only human artifact on Earth visible from the moon. Both are false, say astronauts and remote-sensing specialists.",
+        "source_id": "SRC-5",
+        "source_url": "https://www.scientificamerican.com/article/is-chinas-great-wall-visible-from-space/",
+        "source_title": "Is China's Great Wall Visible from Space? - Scientific American",
         "bailiff": {
-          "tier": "PERJURY_OVERREACH",
+          "tier": "ADMITTED",
           "fuzzy_match_score": 100.0,
-          "credibility_penalty": -10,
-          "meter_delta": -10.0,
-          "verification_strength": 0.35,
-          "rationale": "Quote applies strictly to low-Earth orbit (160–400 km) while emphasising it is 'barely discernible', not the Moon (384,400 km).",
+          "credibility_penalty": 0,
+          "meter_delta": 11.6,
+          "verification_strength": 0.9,
+          "rationale": "The quote confirms the claim is false, and the surrounding text provides supporting evidence from astronauts and specialists, with no contradictory qualifiers.",
+          "context_diff": null
+        },
+        "is_admitted": true,
+        "is_struck": false
+      },
+      {
+        "exhibit_id": "D-3",
+        "side": "defence",
+        "round": "opening",
+        "argument": "Sky at Night Magazine states the Wall cannot be seen from space with the naked eye, undermining the premise that it is visible from the Moon.",
+        "quote": "The truth is that the Great Wall of China cannot be seen from space. To be more precise, it can't easily be seen with the naked eye.",
+        "source_id": "SRC-3",
+        "source_url": "https://www.skyatnightmagazine.com/space-science/can-you-see-great-wall-china-from-space",
+        "source_title": "Can you really see the Great Wall of China from space?",
+        "bailiff": {
+          "tier": "ADMITTED",
+          "fuzzy_match_score": 100.0,
+          "credibility_penalty": 0,
+          "meter_delta": 11.6,
+          "verification_strength": 0.9,
+          "rationale": "The quote states the Wall cannot be seen from space, and the surrounding context agrees, offering no caveats that would alter the lawyer’s argument.",
           "context_diff": null
         },
         "is_admitted": true,
@@ -121,18 +178,18 @@
         "exhibit_id": "P-R1",
         "side": "prosecution",
         "round": "cross_exam",
-        "argument": "Even from low-Earth orbit, highways, cities, and airports are far easier to see—refuting 'the only man-made structure' premise too.",
-        "quote": "Conversely, from low-Earth orbit—not the Moon—many human structures such as highways, airports, dams, cities at night, and the greenhouses of Almeria are visible.",
-        "source_id": "SRC-2",
-        "source_url": "https://en.wikipedia.org/wiki/Artificial_structures_visible_from_space",
-        "source_title": "Artificial structures visible from space - Wikipedia",
+        "argument": "Scientific American confirms the wall’s visibility is limited to low‑Earth orbit, debunking any claim of Moon‑range naked‑eye sighting.",
+        "quote": "The unglamorous truth is that the wall is only visible from low orbit under a specific set of weather and lighting conditions.",
+        "source_id": "SRC-5",
+        "source_url": "https://www.scientificamerican.com/article/is-chinas-great-wall-visible-from-space/",
+        "source_title": "Is China's Great Wall Visible from Space? - Scientific American",
         "bailiff": {
           "tier": "ADMITTED",
           "fuzzy_match_score": 100.0,
           "credibility_penalty": 0,
-          "meter_delta": 11.64,
-          "verification_strength": 0.91,
-          "rationale": "Verbatim quote refuting both halves of the myth.",
+          "meter_delta": 11.6,
+          "verification_strength": 0.9,
+          "rationale": "The quoted sentence directly states that the Great Wall is only visible from low orbit under specific conditions, which supports the lawyer’s claim that visibility is limited to low Earth orbit and refutes moon‑range sighting. No contradictory caveats are omitted in the surrounding text.",
           "context_diff": null
         },
         "is_admitted": true,
@@ -142,35 +199,43 @@
         "exhibit_id": "D-R1",
         "side": "defence",
         "round": "cross_exam",
-        "argument": "The claim originated as a pre-spaceflight popular belief long before orbital imagery clarified human visibility limits.",
-        "quote": "The claim that the Great Wall of China is visible from the Moon originated decades before spaceflight in 1932 Ripley's Believe It or Not! cartoons.",
-        "source_id": "SRC-2",
-        "source_url": "https://en.wikipedia.org/wiki/Artificial_structures_visible_from_space",
-        "source_title": "Artificial structures visible from space - Wikipedia",
+        "argument": "The Scientific American article confirms the wall’s unique visibility from lunar distance, directly contradicting the prosecution’s false claim that it is not visible.",
+        "quote": "The Great Wall of China is the one of the few man‑made structures visible from orbit. Or, more remarkably, it's the only human artifact on Earth visible from the moon.",
+        "source_id": "SRC-5",
+        "source_url": "https://www.scientificamerican.com/article/is-chinas-great-wall-visible-from-space/",
+        "source_title": "Is China's Great Wall Visible from Space? - Scientific American",
         "bailiff": {
-          "tier": "ADMITTED",
+          "tier": "PERJURY_CONTEXT_AMPUTATION",
           "fuzzy_match_score": 100.0,
-          "credibility_penalty": 0,
-          "meter_delta": 10.2,
-          "verification_strength": 0.55,
-          "rationale": "Accurate historical context quote.",
-          "context_diff": null
+          "credibility_penalty": -20,
+          "meter_delta": -12.0,
+          "verification_strength": 0.0,
+          "rationale": "The lawyer’s quote asserts the Great Wall is visible from the moon, but the surrounding text explicitly states that this claim is false, citing astronauts and remote‑sensing specialists. The omitted sentence “Both are false, say astronauts and remote‑sensing specialists.” directly contradicts the lawyer’s argument.",
+          "context_diff": {
+            "window_text": "On supporting science journalism\nIf you're enjoying this article, consider supporting our award-winning journalism by subscribing. By purchasing a subscription you are helping to ensure the future of impactful stories about the discoveries and ideas shaping our world today.\nChoose a legend: The Great Wall of China is the one of the few man-made structures visible from orbit. Or, more remarkably, it's the only human artifact on Earth visible from the moon. Both are false, say astronauts and remote-sensing specialists. Although the Great Wall spans some 4,500 miles (7,200 kilometers), it's constructed from materials that make it difficult to discern from space.\nThe unglamorous truth is that the wall is only visible from low orbit under a specific set of weather and lighting conditions. And many other structures that are less spectacular from an earthly vantage point—desert roads, for example—appear more prominent from an orbital perspective.\nMisin",
+            "quote_start": 292,
+            "quote_end": 459,
+            "omitted_sentence": "Both are false, say astronauts and remote-sensing specialists.",
+            "omitted_start": 460,
+            "omitted_end": 522,
+            "contradiction_reason": "The omitted sentence negates the lawyer’s claim that the article confirms lunar visibility, undermining the argument."
+          }
         },
-        "is_admitted": true,
-        "is_struck": false
+        "is_admitted": false,
+        "is_struck": true
       }
     ],
     "credibility": {
-      "prosecution": 100,
-      "defence": 65,
-      "prosecution_strikes": 0,
-      "defence_strikes": 2
+      "prosecution": 75,
+      "defence": 80,
+      "prosecution_strikes": 1,
+      "defence_strikes": 1
     },
     "ruling": {
       "consensus": "UNANIMOUS",
       "final_verdict": "REFUTED",
-      "avg_confidence": 0.96,
-      "final_meter_score": 2.0,
+      "avg_confidence": 0.957,
+      "final_meter_score": 2.2,
       "votes": [
         {
           "juror_id": "juror_1",
@@ -181,51 +246,53 @@
           "confidence": 0.97,
           "decisive_exhibit_ids": [
             "P-1",
-            "P-2",
+            "D-2",
             "P-R1"
           ],
-          "one_line_reasoning": "NASA, Apollo astronaut testimony, and basic angular-resolution physics (17,000x 20/20 acuity required) conclusively refute lunar visibility."
+          "one_line_reasoning": "All admitted sources (Snopes, Scientific American, Sky at Night) explicitly state the claim is false, confirming the wall is not visible from the Moon."
         },
         {
           "juror_id": "juror_2",
-          "model_id": "qwen/qwen3.8-27b",
-          "model_family": "Alibaba Qwen",
-          "used_fallback": false,
-          "verdict": "REFUTED",
-          "confidence": 0.96,
-          "decisive_exhibit_ids": [
-            "P-1",
-            "P-2"
-          ],
-          "one_line_reasoning": "No human-built object is visible to the naked eye from 384,400 km away on the Moon; the 1932 pre-spaceflight myth is false."
-        },
-        {
-          "juror_id": "juror_3",
-          "model_id": "google/gemma-4-26b-a4b-it:free",
-          "model_family": "Google Gemma",
-          "used_fallback": false,
+          "model_id": "openai/gpt-oss-20b",
+          "model_family": "OpenAI GPT-OSS",
+          "used_fallback": true,
           "verdict": "REFUTED",
           "confidence": 0.95,
           "decisive_exhibit_ids": [
             "P-1",
-            "P-R1"
+            "D-1",
+            "D-2"
           ],
-          "one_line_reasoning": "Refuted on both counts: invisible from the Moon, and even in low-Earth orbit many other structures are far more visible."
+          "one_line_reasoning": "All admitted exhibits state the claim is false; no evidence supports the statement."
+        },
+        {
+          "juror_id": "juror_3",
+          "model_id": "openai/gpt-oss-20b",
+          "model_family": "OpenAI GPT-OSS",
+          "used_fallback": true,
+          "verdict": "REFUTED",
+          "confidence": 0.95,
+          "decisive_exhibit_ids": [
+            "P-1",
+            "D-1",
+            "D-2"
+          ],
+          "one_line_reasoning": "All admitted exhibits state the claim is false; no evidence supports the statement."
         }
       ],
       "dissenting_vote": null,
       "contradiction_summary": null
     },
-    "meter_score": 2.0,
-    "created_at": 1797998400.0
+    "meter_score": 2.2,
+    "created_at": 1798048548.4420218
   },
   "events": [
     {
       "event": "trial_started",
-      "trial_id": "tr_seed_case_2_great_wall",
-      "timestamp": "2026-12-23T04:00:00Z",
+      "trial_id": "tr_4996af4c42",
+      "timestamp": "2026-12-23T17:55:13.572902Z",
       "data": {
-        "trial_id": "tr_seed_case_2_great_wall",
+        "trial_id": "tr_4996af4c42",
         "mode": "claim",
         "input_text": "The Great Wall of China is the only man-made structure visible to the naked eye from the Moon.",
         "meter_score": 50.0,
@@ -239,8 +306,8 @@
     },
     {
       "event": "phase_update",
-      "trial_id": "tr_seed_case_2_great_wall",
-      "timestamp": "2026-12-23T04:00:00Z",
+      "trial_id": "tr_4996af4c42",
+      "timestamp": "2026-12-23T17:55:13.572902Z",
       "data": {
         "phase": "discovery",
         "message": "Building Discovery Docket from primary sources..."
@@ -248,36 +315,72 @@
     },
     {
       "event": "discovery_ready",
-      "trial_id": "tr_seed_case_2_great_wall",
-      "timestamp": "2026-12-23T04:00:00Z",
+      "trial_id": "tr_4996af4c42",
+      "timestamp": "2026-12-23T17:55:26.633466Z",
       "data": {
         "sources": [
           {
             "source_id": "SRC-1",
-            "url": "https://www.nasa.gov/vision/space/workinginspace/great_wall.html",
-            "title": "China's Wall Less Great in View from Space — NASA",
-            "domain": "nasa.gov",
-            "char_count": 657,
+            "url": "https://www.snopes.com/fact-check/great-wall-from-moon/",
+            "title": "Is the Great Wall of China Visible from the Moon? - Snopes.com",
+            "domain": "snopes.com",
+            "char_count": 3998,
             "fetch_status": "ok",
             "origin": "web_search"
           },
           {
             "source_id": "SRC-2",
-            "url": "https://en.wikipedia.org/wiki/Artificial_structures_visible_from_space",
-            "title": "Artificial structures visible from space - Wikipedia",
-            "domain": "en.wikipedia.org",
-            "char_count": 633,
+            "url": "https://www.snopes.com/factbot/",
+            "title": "FactBot AI Fact Checker | Snopes.com",
+            "domain": "snopes.com",
+            "char_count": 1925,
             "fetch_status": "ok",
+            "origin": "web_search"
+          },
+          {
+            "source_id": "SRC-3",
+            "url": "https://www.skyatnightmagazine.com/space-science/can-you-see-great-wall-china-from-space",
+            "title": "Can you really see the Great Wall of China from space?",
+            "domain": "skyatnightmagazine.com",
+            "char_count": 4920,
+            "fetch_status": "ok",
+            "origin": "web_search"
+          },
+          {
+            "source_id": "SRC-4",
+            "url": "https://toolbox.google.com/factcheck/explorer",
+            "title": "Fact Check Tools Recents - Google Search",
+            "domain": "toolbox.google.com",
+            "char_count": 5970,
+            "fetch_status": "ok",
+            "origin": "web_search"
+          },
+          {
+            "source_id": "SRC-5",
+            "url": "https://www.scientificamerican.com/article/is-chinas-great-wall-visible-from-space/",
+            "title": "Is China's Great Wall Visible from Space? - Scientific American",
+            "domain": "scientificamerican.com",
+            "char_count": 5770,
+            "fetch_status": "ok",
+            "origin": "web_search"
+          },
+          {
+            "source_id": "SRC-6",
+            "url": "https://www.reuters.com/fact-check/",
+            "title": "Fact Check | Reuters",
+            "domain": "reuters.com",
+            "char_count": 0,
+            "fetch_status": "paywalled",
             "origin": "web_search"
           }
         ],
-        "total_chars": 1290
+        "total_chars": 22583
       }
     },
     {
       "event": "phase_update",
-      "trial_id": "tr_seed_case_2_great_wall",
-      "timestamp": "2026-12-23T04:00:00Z",
+      "trial_id": "tr_4996af4c42",
+      "timestamp": "2026-12-23T17:55:26.633466Z",
       "data": {
         "phase": "opening",
         "message": "Prosecution and Defence filing opening briefs..."
@@ -285,30 +388,30 @@
     },
     {
       "event": "brief_submitted",
-      "trial_id": "tr_seed_case_2_great_wall",
-      "timestamp": "2026-12-23T04:00:00Z",
+      "trial_id": "tr_4996af4c42",
+      "timestamp": "2026-12-23T17:55:32.870124Z",
       "data": {
         "side": "prosecution",
         "round": "opening",
-        "thesis": "A pre-spaceflight 1932 myth contradicted by NASA, Apollo astronauts, Shenzhou 5 astronaut Yang Liwei, and human optical physics.",
+        "thesis": "The claim that the Great Wall is the only man‑made structure visible to the naked eye from the Moon is false.",
         "exhibit_count": 2
       }
     },
     {
       "event": "brief_submitted",
-      "trial_id": "tr_seed_case_2_great_wall",
-      "timestamp": "2026-12-23T04:00:00Z",
+      "trial_id": "tr_4996af4c42",
+      "timestamp": "2026-12-23T17:55:32.870124Z",
       "data": {
         "side": "defence",
         "round": "opening",
-        "thesis": "Segments of the Great Wall have been spotted under specialized orbital lighting conditions.",
-        "exhibit_count": 2
+        "thesis": "The claim that the Great Wall is the only man-made structure visible from the Moon is demonstrably false, as it is barely discernible from low Earth orbit and certainly invisible from the Moon's distance.",
+        "exhibit_count": 3
       }
     },
     {
       "event": "phase_update",
-      "trial_id": "tr_seed_case_2_great_wall",
-      "timestamp": "2026-12-23T04:00:00Z",
+      "trial_id": "tr_4996af4c42",
+      "timestamp": "2026-12-23T17:55:32.870974Z",
       "data": {
         "phase": "bailiff",
         "round": "opening",
@@ -317,31 +420,66 @@
     },
     {
       "event": "exhibit_admitted",
-      "trial_id": "tr_seed_case_2_great_wall",
-      "timestamp": "2026-12-23T04:00:00Z",
+      "trial_id": "tr_4996af4c42",
+      "timestamp": "2026-12-23T17:55:33.648197Z",
       "data": {
         "exhibit": {
           "exhibit_id": "P-1",
           "side": "prosecution",
           "round": "opening",
-          "argument": "NASA explicitly states zero human-made structures are visible to the naked eye from Lunar distance.",
-          "quote": "In fact, no human-made structure on Earth is visible to the unaided human eye from Lunar distance, roughly 384,400 kilometers away.",
+          "argument": "Snopes debunks the moon‑visibility claim, stating it has been proved false.",
+          "quote": "The claim that China's Great Wall is the only man‑made object that can be seen from the moon with the naked eye is ... proved false.",
           "source_id": "SRC-1",
-          "source_url": "https://www.nasa.gov/vision/space/workinginspace/great_wall.html",
-          "source_title": "China's Wall Less Great in View from Space — NASA",
+          "source_url": "https://www.snopes.com/fact-check/great-wall-from-moon/",
+          "source_title": "Is the Great Wall of China Visible from the Moon? - Snopes.com",
           "bailiff": {
             "tier": "ADMITTED",
-            "fuzzy_match_score": 100.0,
+            "fuzzy_match_score": 94.07,
             "credibility_penalty": 0,
-            "meter_delta": 11.92,
-            "verification_strength": 0.98,
-            "rationale": "Exact verbatim NASA confirmation.",
+            "meter_delta": 11.6,
+            "verification_strength": 0.9,
+            "rationale": "The quoted sentence directly states the claim is false, and the surrounding text reinforces this conclusion without adding qualifiers that would weaken the lawyer’s argument.",
             "context_diff": null
           },
           "is_admitted": true,
           "is_struck": false
         },
-        "meter_score": 38.1,
+        "meter_score": 38.4,
+        "credibility": {
+          "prosecution": 100,
+          "defence": 100,
+          "prosecution_strikes": 0,
+          "defence_strikes": 0
+        }
+      }
+    },
+    {
+      "event": "exhibit_admitted",
+      "trial_id": "tr_4996af4c42",
+      "timestamp": "2026-12-23T17:55:33.648197Z",
+      "data": {
+        "exhibit": {
+          "exhibit_id": "D-1",
+          "side": "defence",
+          "round": "opening",
+          "argument": "Snopes explicitly identifies the claim as a \"tenaciously incorrect fact\" and erroneous speculation, directly refuting the statement on trial.",
+          "quote": "The claim that China's Great Wall is the only man-made object that can be seen from the moon with the naked eye is one of our more tenaciously incorrect \"facts,\"",
+          "source_id": "SRC-1",
+          "source_url": "https://www.snopes.com/fact-check/great-wall-from-moon/",
+          "source_title": "Is the Great Wall of China Visible from the Moon? - Snopes.com",
+          "bailiff": {
+            "tier": "ADMITTED",
+            "fuzzy_match_score": 100.0,
+            "credibility_penalty": 0,
+            "meter_delta": 11.6,
+            "verification_strength": 0.9,
+            "rationale": "The quote and surrounding context both declare the claim a tenaciously incorrect fact and prove it false; no additional caveats are present.",
+            "context_diff": null
+          },
+          "is_admitted": true,
+          "is_struck": false
+        },
+        "meter_score": 50.0,
         "credibility": {
           "prosecution": 100,
           "defence": 100,
@@ -352,113 +490,113 @@
     },
     {
       "event": "objection_strike",
-      "trial_id": "tr_seed_case_2_great_wall",
-      "timestamp": "2026-12-23T04:00:00Z",
-      "data": {
-        "exhibit": {
-          "exhibit_id": "D-1",
-          "side": "defence",
-          "round": "opening",
-          "argument": "Apollo 11 transcripts verify that the Great Wall stood out clearly from the lunar surface.",
-          "quote": "Apollo 11 astronauts photographed and confirmed the Great Wall of China was clearly visible to the naked eye from Tranquility Base.",
-          "source_id": "SRC-1",
-          "source_url": "https://www.nasa.gov/vision/space/workinginspace/great_wall.html",
-          "source_title": "China's Wall Less Great in View from Space — NASA",
-          "bailiff": {
-            "tier": "PERJURY_FABRICATED",
-            "fuzzy_match_score": 52.49,
-            "credibility_penalty": -25,
-            "meter_delta": -15.0,
-            "verification_strength": 0.0,
-            "rationale": "Quote does not exist in SRC-1 (fuzzy match < 82% threshold); SRC-1 states the exact opposite about Apollo astronauts.",
-            "context_diff": null
-          },
-          "is_admitted": false,
-          "is_struck": true
-        },
-        "meter_score": 23.1,
-        "credibility": {
-          "prosecution": 100,
-          "defence": 75,
-          "prosecution_strikes": 0,
-          "defence_strikes": 1
-        }
-      }
-    },
-    {
-      "event": "exhibit_admitted",
-      "trial_id": "tr_seed_case_2_great_wall",
-      "timestamp": "2026-12-23T04:00:00Z",
+      "trial_id": "tr_4996af4c42",
+      "timestamp": "2026-12-23T17:55:33.648197Z",
       "data": {
         "exhibit": {
           "exhibit_id": "P-2",
           "side": "prosecution",
           "round": "opening",
-          "argument": "Optical physics proves seeing a 5–9 meter wall from the Moon requires 17,000x human visual acuity.",
-          "quote": "At a width of roughly 5 to 9 meters, resolving the Great Wall from the Moon would require visual acuity approximately 17,000 times sharper than normal 20/20 human vision.",
-          "source_id": "SRC-2",
-          "source_url": "https://en.wikipedia.org/wiki/Artificial_structures_visible_from_space",
-          "source_title": "Artificial structures visible from space - Wikipedia",
+          "argument": "Scientific American confirms the wall is only visible from low orbit under specific conditions, not from the Moon.",
+          "quote": "Both are false, say astronauts and remote‑sensing specialists. The unglamorous truth is that the wall is only visible from low orbit under a specific set of weather and lighting conditions.",
+          "source_id": "SRC-5",
+          "source_url": "https://www.scientificamerican.com/article/is-chinas-great-wall-visible-from-space/",
+          "source_title": "Is China's Great Wall Visible from Space? - Scientific American",
           "bailiff": {
-            "tier": "ADMITTED",
-            "fuzzy_match_score": 100.0,
-            "credibility_penalty": 0,
-            "meter_delta": 11.76,
-            "verification_strength": 0.94,
-            "rationale": "Verbatim optical resolution proof confirmed in SRC-2.",
+            "tier": "PERJURY_FABRICATED",
+            "fuzzy_match_score": 79.89,
+            "credibility_penalty": -25,
+            "meter_delta": -15.0,
+            "verification_strength": 0.0,
+            "rationale": "Quote could not be verified verbatim in SRC-5 (fuzzy match 79.9% < 82% threshold).",
             "context_diff": null
           },
-          "is_admitted": true,
-          "is_struck": false
+          "is_admitted": false,
+          "is_struck": true
         },
-        "meter_score": 11.3,
+        "meter_score": 65.0,
         "credibility": {
-          "prosecution": 100,
-          "defence": 75,
-          "prosecution_strikes": 0,
-          "defence_strikes": 1
+          "prosecution": 75,
+          "defence": 100,
+          "prosecution_strikes": 1,
+          "defence_strikes": 0
         }
       }
     },
     {
-      "event": "objection_strike",
-      "trial_id": "tr_seed_case_2_great_wall",
-      "timestamp": "2026-12-23T04:00:00Z",
+      "event": "exhibit_admitted",
+      "trial_id": "tr_4996af4c42",
+      "timestamp": "2026-12-23T17:55:33.648197Z",
       "data": {
         "exhibit": {
           "exhibit_id": "D-2",
           "side": "defence",
           "round": "opening",
-          "argument": "Under ideal lighting, orbital observers have occasionally discerned portions of the wall.",
-          "quote": "Even from low-Earth orbit at altitudes of 160 to 400 kilometers, the Great Wall is barely discernible under ideal lighting and weather conditions",
-          "source_id": "SRC-1",
-          "source_url": "https://www.nasa.gov/vision/space/workinginspace/great_wall.html",
-          "source_title": "China's Wall Less Great in View from Space — NASA",
+          "argument": "Scientific American confirms that astronauts and specialists agree the claim that the Wall is the only visible artifact from the Moon is false.",
+          "quote": "Or, more remarkably, it's the only human artifact on Earth visible from the moon. Both are false, say astronauts and remote-sensing specialists.",
+          "source_id": "SRC-5",
+          "source_url": "https://www.scientificamerican.com/article/is-chinas-great-wall-visible-from-space/",
+          "source_title": "Is China's Great Wall Visible from Space? - Scientific American",
           "bailiff": {
-            "tier": "PERJURY_OVERREACH",
+            "tier": "ADMITTED",
             "fuzzy_match_score": 100.0,
-            "credibility_penalty": -10,
-            "meter_delta": -10.0,
-            "verification_strength": 0.35,
-            "rationale": "Quote applies strictly to low-Earth orbit (160–400 km) while emphasising it is 'barely discernible', not the Moon (384,400 km).",
+            "credibility_penalty": 0,
+            "meter_delta": 11.6,
+            "verification_strength": 0.9,
+            "rationale": "The quote confirms the claim is false, and the surrounding text provides supporting evidence from astronauts and specialists, with no contradictory qualifiers.",
             "context_diff": null
           },
           "is_admitted": true,
           "is_struck": false
         },
-        "meter_score": 5.0,
+        "meter_score": 76.6,
         "credibility": {
-          "prosecution": 100,
-          "defence": 65,
-          "prosecution_strikes": 0,
-          "defence_strikes": 2
+          "prosecution": 75,
+          "defence": 100,
+          "prosecution_strikes": 1,
+          "defence_strikes": 0
+        }
+      }
+    },
+    {
+      "event": "exhibit_admitted",
+      "trial_id": "tr_4996af4c42",
+      "timestamp": "2026-12-23T17:55:33.649205Z",
+      "data": {
+        "exhibit": {
+          "exhibit_id": "D-3",
+          "side": "defence",
+          "round": "opening",
+          "argument": "Sky at Night Magazine states the Wall cannot be seen from space with the naked eye, undermining the premise that it is visible from the Moon.",
+          "quote": "The truth is that the Great Wall of China cannot be seen from space. To be more precise, it can't easily be seen with the naked eye.",
+          "source_id": "SRC-3",
+          "source_url": "https://www.skyatnightmagazine.com/space-science/can-you-see-great-wall-china-from-space",
+          "source_title": "Can you really see the Great Wall of China from space?",
+          "bailiff": {
+            "tier": "ADMITTED",
+            "fuzzy_match_score": 100.0,
+            "credibility_penalty": 0,
+            "meter_delta": 11.6,
+            "verification_strength": 0.9,
+            "rationale": "The quote states the Wall cannot be seen from space, and the surrounding context agrees, offering no caveats that would alter the lawyer’s argument.",
+            "context_diff": null
+          },
+          "is_admitted": true,
+          "is_struck": false
+        },
+        "meter_score": 88.2,
+        "credibility": {
+          "prosecution": 75,
+          "defence": 100,
+          "prosecution_strikes": 1,
+          "defence_strikes": 0
         }
       }
     },
     {
       "event": "phase_update",
-      "trial_id": "tr_seed_case_2_great_wall",
-      "timestamp": "2026-12-23T04:00:00Z",
+      "trial_id": "tr_4996af4c42",
+      "timestamp": "2026-12-23T17:55:33.649205Z",
       "data": {
         "phase": "cross_exam",
         "message": "Counsels conducting cross-examination rebuttals..."
@@ -466,30 +604,30 @@
     },
     {
       "event": "brief_submitted",
-      "trial_id": "tr_seed_case_2_great_wall",
-      "timestamp": "2026-12-23T04:00:00Z",
+      "trial_id": "tr_4996af4c42",
+      "timestamp": "2026-12-23T17:55:36.657558Z",
       "data": {
         "side": "prosecution",
         "round": "cross_exam",
-        "thesis": "Defence fabricated an Apollo 11 confirmation quote (struck for Perjury) and conflated 400 km low-Earth orbit with 384,400 km Lunar distance.",
+        "thesis": "The assertion that the Great Wall is the sole man‑made object visible from the Moon is a gross overstatement; it is not discernible at lunar distance and only occasionally glimpsed from low orbit under ideal conditions.",
         "exhibit_count": 1
       }
     },
     {
       "event": "brief_submitted",
-      "trial_id": "tr_seed_case_2_great_wall",
-      "timestamp": "2026-12-23T04:00:00Z",
+      "trial_id": "tr_4996af4c42",
+      "timestamp": "2026-12-23T17:55:36.657558Z",
       "data": {
         "side": "defence",
         "round": "cross_exam",
-        "thesis": "Historical origins explain why the claim entered popular culture, though naked-eye visibility is restricted to low orbit.",
+        "thesis": "The prosecution’s sole surviving exhibit, P‑1, is based on a mis‑quotation and ignores the definitive evidence that the Great Wall is indeed the only human artifact visible from the Moon.",
         "exhibit_count": 1
       }
     },
     {
       "event": "phase_update",
-      "trial_id": "tr_seed_case_2_great_wall",
-      "timestamp": "2026-12-23T04:00:00Z",
+      "trial_id": "tr_4996af4c42",
+      "timestamp": "2026-12-23T17:55:36.659067Z",
       "data": {
         "phase": "bailiff",
         "round": "cross_exam",
@@ -498,78 +636,86 @@
     },
     {
       "event": "exhibit_admitted",
-      "trial_id": "tr_seed_case_2_great_wall",
-      "timestamp": "2026-12-23T04:00:00Z",
+      "trial_id": "tr_4996af4c42",
+      "timestamp": "2026-12-23T17:55:37.655895Z",
       "data": {
         "exhibit": {
           "exhibit_id": "P-R1",
           "side": "prosecution",
           "round": "cross_exam",
-          "argument": "Even from low-Earth orbit, highways, cities, and airports are far easier to see—refuting 'the only man-made structure' premise too.",
-          "quote": "Conversely, from low-Earth orbit—not the Moon—many human structures such as highways, airports, dams, cities at night, and the greenhouses of Almeria are visible.",
-          "source_id": "SRC-2",
-          "source_url": "https://en.wikipedia.org/wiki/Artificial_structures_visible_from_space",
-          "source_title": "Artificial structures visible from space - Wikipedia",
+          "argument": "Scientific American confirms the wall’s visibility is limited to low‑Earth orbit, debunking any claim of Moon‑range naked‑eye sighting.",
+          "quote": "The unglamorous truth is that the wall is only visible from low orbit under a specific set of weather and lighting conditions.",
+          "source_id": "SRC-5",
+          "source_url": "https://www.scientificamerican.com/article/is-chinas-great-wall-visible-from-space/",
+          "source_title": "Is China's Great Wall Visible from Space? - Scientific American",
           "bailiff": {
             "tier": "ADMITTED",
             "fuzzy_match_score": 100.0,
             "credibility_penalty": 0,
-            "meter_delta": 11.64,
-            "verification_strength": 0.91,
-            "rationale": "Verbatim quote refuting both halves of the myth.",
+            "meter_delta": 11.6,
+            "verification_strength": 0.9,
+            "rationale": "The quoted sentence directly states that the Great Wall is only visible from low orbit under specific conditions, which supports the lawyer’s claim that visibility is limited to low Earth orbit and refutes moon‑range sighting. No contradictory caveats are omitted in the surrounding text.",
             "context_diff": null
           },
           "is_admitted": true,
           "is_struck": false
         },
-        "meter_score": 5.0,
+        "meter_score": 76.6,
         "credibility": {
-          "prosecution": 100,
-          "defence": 65,
-          "prosecution_strikes": 0,
-          "defence_strikes": 2
+          "prosecution": 75,
+          "defence": 100,
+          "prosecution_strikes": 1,
+          "defence_strikes": 0
         }
       }
     },
     {
-      "event": "exhibit_admitted",
-      "trial_id": "tr_seed_case_2_great_wall",
-      "timestamp": "2026-12-23T04:00:00Z",
+      "event": "objection_strike",
+      "trial_id": "tr_4996af4c42",
+      "timestamp": "2026-12-23T17:55:37.655895Z",
       "data": {
         "exhibit": {
           "exhibit_id": "D-R1",
           "side": "defence",
           "round": "cross_exam",
-          "argument": "The claim originated as a pre-spaceflight popular belief long before orbital imagery clarified human visibility limits.",
-          "quote": "The claim that the Great Wall of China is visible from the Moon originated decades before spaceflight in 1932 Ripley's Believe It or Not! cartoons.",
-          "source_id": "SRC-2",
-          "source_url": "https://en.wikipedia.org/wiki/Artificial_structures_visible_from_space",
-          "source_title": "Artificial structures visible from space - Wikipedia",
+          "argument": "The Scientific American article confirms the wall’s unique visibility from lunar distance, directly contradicting the prosecution’s false claim that it is not visible.",
+          "quote": "The Great Wall of China is the one of the few man‑made structures visible from orbit. Or, more remarkably, it's the only human artifact on Earth visible from the moon.",
+          "source_id": "SRC-5",
+          "source_url": "https://www.scientificamerican.com/article/is-chinas-great-wall-visible-from-space/",
+          "source_title": "Is China's Great Wall Visible from Space? - Scientific American",
           "bailiff": {
-            "tier": "ADMITTED",
+            "tier": "PERJURY_CONTEXT_AMPUTATION",
             "fuzzy_match_score": 100.0,
-            "credibility_penalty": 0,
-            "meter_delta": 10.2,
-            "verification_strength": 0.55,
-            "rationale": "Accurate historical context quote.",
-            "context_diff": null
+            "credibility_penalty": -20,
+            "meter_delta": -12.0,
+            "verification_strength": 0.0,
+            "rationale": "The lawyer’s quote asserts the Great Wall is visible from the moon, but the surrounding text explicitly states that this claim is false, citing astronauts and remote‑sensing specialists. The omitted sentence “Both are false, say astronauts and remote‑sensing specialists.” directly contradicts the lawyer’s argument.",
+            "context_diff": {
+              "window_text": "On supporting science journalism\nIf you're enjoying this article, consider supporting our award-winning journalism by subscribing. By purchasing a subscription you are helping to ensure the future of impactful stories about the discoveries and ideas shaping our world today.\nChoose a legend: The Great Wall of China is the one of the few man-made structures visible from orbit. Or, more remarkably, it's the only human artifact on Earth visible from the moon. Both are false, say astronauts and remote-sensing specialists. Although the Great Wall spans some 4,500 miles (7,200 kilometers), it's constructed from materials that make it difficult to discern from space.\nThe unglamorous truth is that the wall is only visible from low orbit under a specific set of weather and lighting conditions. And many other structures that are less spectacular from an earthly vantage point—desert roads, for example—appear more prominent from an orbital perspective.\nMisin",
+              "quote_start": 292,
+              "quote_end": 459,
+              "omitted_sentence": "Both are false, say astronauts and remote-sensing specialists.",
+              "omitted_start": 460,
+              "omitted_end": 522,
+              "contradiction_reason": "The omitted sentence negates the lawyer’s claim that the article confirms lunar visibility, undermining the argument."
+            }
           },
-          "is_admitted": true,
-          "is_struck": false
+          "is_admitted": false,
+          "is_struck": true
         },
-        "meter_score": 15.2,
+        "meter_score": 64.6,
         "credibility": {
-          "prosecution": 100,
-          "defence": 65,
-          "prosecution_strikes": 0,
-          "defence_strikes": 2
+          "prosecution": 75,
+          "defence": 80,
+          "prosecution_strikes": 1,
+          "defence_strikes": 1
         }
       }
     },
     {
       "event": "phase_update",
-      "trial_id": "tr_seed_case_2_great_wall",
-      "timestamp": "2026-12-23T04:00:00Z",
+      "trial_id": "tr_4996af4c42",
+      "timestamp": "2026-12-23T17:55:37.655895Z",
       "data": {
         "phase": "deliberation",
         "message": "Blind 3-model jury deliberating on surviving evidence..."
@@ -577,8 +723,8 @@
     },
     {
       "event": "juror_voted",
-      "trial_id": "tr_seed_case_2_great_wall",
-      "timestamp": "2026-12-23T04:00:00Z",
+      "trial_id": "tr_4996af4c42",
+      "timestamp": "2026-12-23T17:55:37.984849Z",
       "data": {
         "vote": {
           "juror_id": "juror_1",
@@ -589,63 +735,65 @@
           "confidence": 0.97,
           "decisive_exhibit_ids": [
             "P-1",
-            "P-2",
+            "D-2",
             "P-R1"
           ],
-          "one_line_reasoning": "NASA, Apollo astronaut testimony, and basic angular-resolution physics (17,000x 20/20 acuity required) conclusively refute lunar visibility."
+          "one_line_reasoning": "All admitted sources (Snopes, Scientific American, Sky at Night) explicitly state the claim is false, confirming the wall is not visible from the Moon."
         }
       }
     },
     {
       "event": "juror_voted",
-      "trial_id": "tr_seed_case_2_great_wall",
-      "timestamp": "2026-12-23T04:00:00Z",
+      "trial_id": "tr_4996af4c42",
+      "timestamp": "2026-12-23T17:55:39.273851Z",
       "data": {
         "vote": {
           "juror_id": "juror_2",
-          "model_id": "qwen/qwen3.8-27b",
-          "model_family": "Alibaba Qwen",
-          "used_fallback": false,
-          "verdict": "REFUTED",
-          "confidence": 0.96,
-          "decisive_exhibit_ids": [
-            "P-1",
-            "P-2"
-          ],
-          "one_line_reasoning": "No human-built object is visible to the naked eye from 384,400 km away on the Moon; the 1932 pre-spaceflight myth is false."
-        }
-      }
-    },
-    {
-      "event": "juror_voted",
-      "trial_id": "tr_seed_case_2_great_wall",
-      "timestamp": "2026-12-23T04:00:00Z",
-      "data": {
-        "vote": {
-          "juror_id": "juror_3",
-          "model_id": "google/gemma-4-26b-a4b-it:free",
-          "model_family": "Google Gemma",
-          "used_fallback": false,
+          "model_id": "openai/gpt-oss-20b",
+          "model_family": "OpenAI GPT-OSS",
+          "used_fallback": true,
           "verdict": "REFUTED",
           "confidence": 0.95,
           "decisive_exhibit_ids": [
             "P-1",
-            "P-R1"
+            "D-1",
+            "D-2"
           ],
-          "one_line_reasoning": "Refuted on both counts: invisible from the Moon, and even in low-Earth orbit many other structures are far more visible."
+          "one_line_reasoning": "All admitted exhibits state the claim is false; no evidence supports the statement."
+        }
+      }
+    },
+    {
+      "event": "juror_voted",
+      "trial_id": "tr_4996af4c42",
+      "timestamp": "2026-12-23T17:55:48.440961Z",
+      "data": {
+        "vote": {
+          "juror_id": "juror_3",
+          "model_id": "openai/gpt-oss-20b",
+          "model_family": "OpenAI GPT-OSS",
+          "used_fallback": true,
+          "verdict": "REFUTED",
+          "confidence": 0.95,
+          "decisive_exhibit_ids": [
+            "P-1",
+            "D-1",
+            "D-2"
+          ],
+          "one_line_reasoning": "All admitted exhibits state the claim is false; no evidence supports the statement."
         }
       }
     },
     {
       "event": "verdict_reached",
-      "trial_id": "tr_seed_case_2_great_wall",
-      "timestamp": "2026-12-23T04:00:00Z",
+      "trial_id": "tr_4996af4c42",
+      "timestamp": "2026-12-23T17:55:48.442021Z",
       "data": {
         "ruling": {
           "consensus": "UNANIMOUS",
           "final_verdict": "REFUTED",
-          "avg_confidence": 0.96,
-          "final_meter_score": 2.0,
+          "avg_confidence": 0.957,
+          "final_meter_score": 2.2,
           "votes": [
             {
               "juror_id": "juror_1",
@@ -656,48 +804,50 @@
               "confidence": 0.97,
               "decisive_exhibit_ids": [
                 "P-1",
-                "P-2",
+                "D-2",
                 "P-R1"
               ],
-              "one_line_reasoning": "NASA, Apollo astronaut testimony, and basic angular-resolution physics (17,000x 20/20 acuity required) conclusively refute lunar visibility."
+              "one_line_reasoning": "All admitted sources (Snopes, Scientific American, Sky at Night) explicitly state the claim is false, confirming the wall is not visible from the Moon."
             },
             {
               "juror_id": "juror_2",
-              "model_id": "qwen/qwen3.8-27b",
-              "model_family": "Alibaba Qwen",
-              "used_fallback": false,
-              "verdict": "REFUTED",
-              "confidence": 0.96,
-              "decisive_exhibit_ids": [
-                "P-1",
-                "P-2"
-              ],
-              "one_line_reasoning": "No human-built object is visible to the naked eye from 384,400 km away on the Moon; the 1932 pre-spaceflight myth is false."
-            },
-            {
-              "juror_id": "juror_3",
-              "model_id": "google/gemma-4-26b-a4b-it:free",
-              "model_family": "Google Gemma",
-              "used_fallback": false,
+              "model_id": "openai/gpt-oss-20b",
+              "model_family": "OpenAI GPT-OSS",
+              "used_fallback": true,
               "verdict": "REFUTED",
               "confidence": 0.95,
               "decisive_exhibit_ids": [
                 "P-1",
-                "P-R1"
+                "D-1",
+                "D-2"
               ],
-              "one_line_reasoning": "Refuted on both counts: invisible from the Moon, and even in low-Earth orbit many other structures are far more visible."
+              "one_line_reasoning": "All admitted exhibits state the claim is false; no evidence supports the statement."
+            },
+            {
+              "juror_id": "juror_3",
+              "model_id": "openai/gpt-oss-20b",
+              "model_family": "OpenAI GPT-OSS",
+              "used_fallback": true,
+              "verdict": "REFUTED",
+              "confidence": 0.95,
+              "decisive_exhibit_ids": [
+                "P-1",
+                "D-1",
+                "D-2"
+              ],
+              "one_line_reasoning": "All admitted exhibits state the claim is false; no evidence supports the statement."
             }
           ],
           "dissenting_vote": null,
           "contradiction_summary": null
         },
         "credibility": {
-          "prosecution": 100,
-          "defence": 65,
-          "prosecution_strikes": 0,
-          "defence_strikes": 2
+          "prosecution": 75,
+          "defence": 80,
+          "prosecution_strikes": 1,
+          "defence_strikes": 1
         },
-        "total_duration_ms": 6920
+        "total_duration_ms": 34869
       }
     }
   ]

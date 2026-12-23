@@ -1,0 +1,31 @@
+name: Keep PERJURY Alive
+
+on:
+  schedule:
+    # Ping every 10 minutes to prevent Render free-tier 15-minute idle spin-down
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Vercel Frontend Health API
+        run: |
+          FRONTEND_URL="${{ vars.VERCEL_FRONTEND_URL || 'https://perjury-nu.vercel.app' }}"
+          echo "Pinging ${FRONTEND_URL%/}/api/health ..."
+          curl -fsS --max-time 20 "${FRONTEND_URL%/}/api/health"
+          echo ""
+
+      - name: Ping Render Backend /health (when configured)
+        env:
+          RENDER_BACKEND_URL: ${{ secrets.RENDER_BACKEND_URL || vars.RENDER_BACKEND_URL }}
+        run: |
+          if [ -z "$RENDER_BACKEND_URL" ]; then
+            echo "RENDER_BACKEND_URL is not set yet in GitHub Actions Variables/Secrets — skipping direct backend ping."
+            exit 0
+          fi
+          TARGET="${RENDER_BACKEND_URL%/}/health"
+          echo "Pinging $TARGET ..."
+          curl -fsS --max-time 60 "$TARGET"
+          echo ""

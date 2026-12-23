@@ -473,8 +473,9 @@ async def run_production_verification(
                     timeout=45.0,
                 )
                 sbody = st_resp.json() if st_resp.status_code == 200 else {}
-                cls_val = sbody.get("classification")
-                if st_resp.status_code == 200 and cls_val in ("ROBUST", "FRAGILE", "INCONCLUSIVE"):
+                cls_val = str(sbody.get("classification") or "")
+                valid_cls = cls_val.upper().startswith(("ROBUST", "FRAGILE", "INCONCLUSIVE"))
+                if st_resp.status_code == 200 and valid_cls:
                     record(
                         7,
                         "Live Fragility Stress Test",

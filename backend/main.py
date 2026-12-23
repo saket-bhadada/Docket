@@ -36,7 +36,7 @@ if _REPO_ROOT not in sys.path:
 
 import httpx
 import openai
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
@@ -235,6 +235,22 @@ async def health_check() -> dict[str, Any]:
             "openrouter": bool(settings.openrouter_api_key),
         },
     }
+
+
+@app.head("/health", tags=["Health"], include_in_schema=False)
+async def health_head() -> Response:
+    return Response(status_code=200)
+
+
+@app.get("/ping", tags=["Health"])
+async def ping() -> dict[str, Any]:
+    """Ultra-lightweight keep-alive ping for Render / uptime monitors."""
+    return {"status": "ok", "ts": int(time.time())}
+
+
+@app.head("/ping", tags=["Health"], include_in_schema=False)
+async def ping_head() -> Response:
+    return Response(status_code=200)
 
 
 @app.get("/api/cases", tags=["Cases"])

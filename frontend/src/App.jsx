@@ -157,9 +157,33 @@ export default function App() {
 
     probeHealth(0);
 
+    // Periodic 10-minute keep-alive ping while tab is open and visible
+    const keepAliveTimer = setInterval(() => {
+      if (
+        cancelled ||
+        (typeof document !== "undefined" && document.hidden)
+      ) {
+        return;
+      }
+      fetchHealth({ timeoutMs: 10000 })
+        .then((data) => {
+          if (!cancelled && data?.status === "ok") {
+            setHealthInfo((prev) =>
+              prev.online
+                ? prev
+                : { checked: true, online: true, phase: data?.phase ?? null }
+            );
+          }
+        })
+        .catch(() => {
+          // Silent background keep-alive retry on next tick
+        });
+    }, 10 * 60 * 1000);
+
     return () => {
       cancelled = true;
       clearTimeout(coldStartTimer);
+      clearInterval(keepAliveTimer);
       if (retryTimer !== null) {
         clearTimeout(retryTimer);
       }
