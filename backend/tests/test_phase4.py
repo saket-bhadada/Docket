@@ -705,3 +705,127 @@ async def test_benchmark_metrics_aggregation_and_endpoint(
         assert ready_json["perjury"]["verdict_accuracy"] == 1.0
         validated = BenchmarkResponse.model_validate(ready_json)
         assert validated.benchmark_model_config is not None
+
+
+# ---------------------------------------------------------------------------
+# 6. Production CORS Hardening (ALLOWED_ORIGINS normalization + Vercel regex)
+# ---------------------------------------------------------------------------
+async def test_cors_preflight_allows_vercel_origin_and_exposes_headers() -> None:
+    from backend.config import Settings
+
+    s = Settings(
+        _env_file=None,
+        allowed_origins=" https://perjury.app/ , http://localhost:5173/ , ",
+    )
+    assert s.allowed_origins_list == ["https://perjury.app", "http://localhost:5173"]
+    assert s.effective_origin_regex == r"^https://.*\.vercel\.app$"
+
+    transport = httpx.ASGITransport(app=main_module.app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
+        vercel_origin = "https://perjury-forgehacks-preview.vercel.app"
+        preflight = await client.options(
+            "/api/trial/stream",
+            headers={
+                "Origin": vercel_origin,
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type",
+            },
+        )
+        assert preflight.status_code == 200
+        assert preflight.headers.get("access-control-allow-origin") == vercel_origin
+        allow_methods = preflight.headers.get("access-control-allow-methods", "")
+        for method in ("GET", "POST", "OPTIONS"):
+            assert method in allow_methods
+
+        health_resp = await client.get("/health", headers={"Origin": vercel_origin})
+        assert health_resp.status_code == 200
+        assert health_resp.headers.get("access-control-allow-origin") == vercel_origin
+        exposed = health_resp.headers.get("access-control-expose-headers", "")
+        assert "X-Accel-Buffering" in exposed
+
+
+def test_generate_cache_validation_and_atomic_writer(tmp_path: Path) -> None:
+    from backend.scripts.generate_cache import (
+        build_offline_seed_cases,
+        validate_captured_case,
+        write_offline_seed_cases,
+    )
+
+    seeds = build_offline_seed_cases()
+    assert len(seeds) == 3
+    for cf in seeds:
+        row = validate_captured_case(cf)
+        assert row["exhibits"] >= 2
+        assert row["verdict"] in ("SUPPORTED", "REFUTED", "HUNG_JURY")
+
+    # Mutated broken stream (only 2 juror_voted events) must fail validation before overwrite
+    broken = seeds[0].model_copy(
+        update={
+            "events": [e for e in seeds[0].events if e.get("event") != "juror_voted"][:5]
+        }
+    )
+    with pytest.raises(ValueError, match="juror_voted"):
+        validate_captured_case(broken)
+
+    written = write_offline_seed_cases(tmp_path)
+    assert len(written) == 3
+    assert not list(tmp_path.glob("*.tmp"))
+
+
+async def test_verify_production_script_all_checks_against_asgi(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from backend.config import Settings
+    from backend.scripts.verify_production import run_production_verification
+    from backend.services.counterfactual import CounterfactualService
+    from backend.services.jury import aggregate_jury_votes
+
+    fake_settings = Settings(
+        _env_file=None,
+        groq_api_key="gsk_test_dummy_key",
+        openrouter_api_key="sk_or_test_dummy_key",
+    )
+    monkeypatch.setattr(main_module, "_sync_shared_settings", lambda: fake_settings)
+
+    class _MockJury:
+        async def deliberate(self, claim, active_exhibits, credibility, reinstated_ids=None):
+            return aggregate_jury_votes(
+                [
+                    JurorVote(
+                        juror_id=f"juror_{i}",
+                        model_id="mock/model",
+                        model_family="Mock",
+                        verdict=VerdictLabel.REFUTED,
+                        confidence=0.88,
+                        decisive_exhibit_ids=[],
+                        one_line_reasoning="Evidence refutes causal claim.",
+                    )
+                    for i in (1, 2, 3)
+                ]
+            )
+
+    monkeypatch.setattr(
+        main_module,
+        "counterfactual_service",
+        CounterfactualService(_MockJury(), main_module.trial_store),  # type: ignore[arg-type]
+    )
+
+    transport = httpx.ASGITransport(app=main_module.app)
+    all_ok, check_results = await run_production_verification(
+        backend_url="http://testserver",
+        frontend_url="https://perjury-forgehacks.vercel.app",
+        skip_live_trial=True,
+        transport=transport,
+        warmup_retries=1,
+    )
+    assert all_ok is True
+    assert [r.status for r in check_results] == [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "SKIP",
+    ]

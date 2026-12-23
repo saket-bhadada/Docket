@@ -3,6 +3,7 @@ import json
 import sys
 import time
 import httpx
+from backend.config import get_settings; settings = get_settings()
 
 BASE_URL = "http://localhost:8000"
 TEST_CLAIM = (

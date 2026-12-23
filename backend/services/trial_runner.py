@@ -9,9 +9,10 @@ from __future__ import annotations
 
 from collections import Counter
 import logging
+import re
 import time
 import uuid
-from typing import TYPE_CHECKING, AsyncGenerator
+from typing import TYPE_CHECKING, AsyncGenerator, Optional
 
 from backend.config import Settings
 from backend.models import (
@@ -104,6 +105,92 @@ def _extract_urls(text: str) -> list[str]:
     return extract_urls_from_text(text)
 
 
+_WHETHER_OR_RE = re.compile(
+    r"^whether\s+(.+?)\s+(is|are)\s+([^?]+?)\s+or\s+([^?]+?)\??$",
+    re.IGNORECASE,
+)
+_IS_ARE_OR_RE = re.compile(
+    r"^(is|are|whether)\s+(.+?)\s+or\s+([^?]+?)\??$",
+    re.IGNORECASE,
+)
+
+
+def _capitalize_first(s: str) -> str:
+    return s[0].upper() + s[1:] if s else s
+
+
+def normalize_claim_input(text: str, mode: TrialMode) -> tuple[str, Optional[str]]:
+    """Normalize binary 'is/are/whether X A or B?' questions into a clear testable claim."""
+    cleaned = (text or "").strip()
+    if mode != TrialMode.claim or not cleaned:
+        return cleaned, None
+
+    # Form 1: "whether <subject> is/are <A> or <B>"
+    m_whether = _WHETHER_OR_RE.match(cleaned)
+    if m_whether:
+        subject = m_whether.group(1).strip()
+        verb = m_whether.group(2).lower()
+        opt_a = m_whether.group(3).strip().rstrip(".,;!")
+        opt_b = m_whether.group(4).strip().rstrip(".,;!")
+        if subject and opt_a and opt_b and opt_a.lower() != opt_b.lower():
+            normalized = f"{_capitalize_first(subject)} {verb} {opt_a} (not {opt_b})"
+            return normalized, f"Normalized question into testable claim: '{normalized}'"
+
+    # Form 2: "Is/Are <subject> <A> or <B>?" (or "whether <subject> <A> or <B>")
+    m_bin = _IS_ARE_OR_RE.match(cleaned)
+    if m_bin:
+        lead = m_bin.group(1).lower()
+        verb = "are" if lead == "are" else "is"
+        left = m_bin.group(2).strip()
+        opt_b = m_bin.group(3).strip().rstrip(".,;!")
+        left_words = left.split()
+        if len(left_words) >= 2 and opt_b:
+            subject = ""
+            opt_a = ""
+            b_lower = opt_b.lower()
+            if b_lower.startswith(("a ", "an ", "the ")):
+                for idx in range(len(left_words) - 1, 0, -1):
+                    if left_words[idx].lower() in ("a", "an", "the"):
+                        subject = " ".join(left_words[:idx]).strip()
+                        opt_a = " ".join(left_words[idx:]).strip()
+                        break
+            if not subject or not opt_a:
+                b_len = max(1, len(opt_b.split()))
+                take_k = min(b_len, len(left_words) - 2) if len(left_words) >= 3 else 1
+                take_k = max(1, take_k)
+                subject = " ".join(left_words[:-take_k]).strip()
+                opt_a = " ".join(left_words[-take_k:]).strip().rstrip(".,;!")
+
+            subj_words = subject.split()
+            if len(subj_words) >= 2 and subj_words[-1].lower() in ("is", "are"):
+                verb = subj_words[-1].lower()
+                subject = " ".join(subj_words[:-1]).strip()
+
+            if subject and opt_a and opt_a.lower() != opt_b.lower():
+                normalized = f"{_capitalize_first(subject)} {verb} {opt_a} (not {opt_b})"
+                return normalized, f"Normalized question into testable claim: '{normalized}'"
+
+    return cleaned, None
+
+
+def _summarize_lawyer_failure(pros_err: str | None, def_err: str | None) -> str:
+    combined = " | ".join(filter(None, [pros_err, def_err]))
+    lower = combined.lower()
+    if "missing_api_key" in lower or "key not set" in lower:
+        return (
+            "Both AI lawyers failed because GROQ_API_KEY / OPENROUTER_API_KEY are missing or empty in backend/.env."
+        )
+    if "rate_limited_429" in lower or "429" in lower or "rate limit" in lower:
+        return (
+            "Both AI lawyers hit provider rate limits (HTTP 429). Wait a few seconds and retry."
+        )
+    if "validation_failed" in lower or "json" in lower:
+        return f"Both AI lawyers failed structured JSON validation: {combined[:260]}"
+    if combined:
+        return f"Both AI lawyers failed to generate exhibits: {combined[:280]}"
+    return "Both Prosecution and Defence failed to submit any verifiable exhibits."
+
+
 # ---------------------------------------------------------------------------
 # Orchestrator
 # ---------------------------------------------------------------------------
@@ -170,6 +257,8 @@ class TrialRunner:
         credibility = CredibilityLedger()
 
         try:
+            effective_input, norm_note = normalize_claim_input(request.input_text, request.mode)
+
             # 1. Trial started
             yield SSEEvent(
                 event="trial_started",
@@ -177,11 +266,18 @@ class TrialRunner:
                 data={
                     "trial_id": trial_id,
                     "mode": request.mode.value,
-                    "input_text": request.input_text,
+                    "input_text": effective_input,
                     "meter_score": meter_score,
                     "credibility": credibility.model_dump(mode="json"),
                 },
             )
+
+            if norm_note:
+                yield SSEEvent(
+                    event="phase_update",
+                    trial_id=trial_id,
+                    data={"phase": "discovery", "message": norm_note},
+                )
 
             # 2. Discovery phase
             yield SSEEvent(
@@ -190,11 +286,11 @@ class TrialRunner:
                 data={"phase": "discovery", "message": "Building Discovery Docket from primary sources..."},
             )
             if request.mode == TrialMode.CHATBOT_AUDIT:
-                audit_urls = extract_urls_from_text(request.input_text)
-                search_query = distill_search_query(request.input_text) or request.input_text[:180]
+                audit_urls = extract_urls_from_text(effective_input)
+                search_query = distill_search_query(effective_input) or effective_input[:180]
                 docket = await self._discovery.build_docket(search_query, extra_urls=audit_urls)
             else:
-                docket = await self._discovery.build_docket(request.input_text)
+                docket = await self._discovery.build_docket(effective_input)
 
             source_summaries: list[SourceSummary] = [doc.to_summary() for doc in docket.values()]
             summaries = [s.model_dump(mode="json") for s in source_summaries]
@@ -237,8 +333,22 @@ class TrialRunner:
                 data={"phase": "opening", "message": "Prosecution and Defence filing opening briefs..."},
             )
             pros_opening, def_opening = await self._lawyers.generate_opening_briefs(
-                request.input_text, docket, mode=request.mode
+                effective_input, docket, mode=request.mode
             )
+
+            if not pros_opening.exhibits and not def_opening.exhibits:
+                err_msg = _summarize_lawyer_failure(pros_opening.error, def_opening.error)
+                logger.error("Trial %s aborted — 0 opening exhibits submitted: %s", trial_id, err_msg)
+                yield SSEEvent(
+                    event="trial_error",
+                    trial_id=trial_id,
+                    data={
+                        "code": "LAWYER_LLM_FAILED",
+                        "message": err_msg,
+                        "recoverable": True,
+                    },
+                )
+                return
 
             yield SSEEvent(
                 event="brief_submitted",
@@ -297,7 +407,7 @@ class TrialRunner:
                 data={"phase": "cross_exam", "message": "Counsels conducting cross-examination rebuttals..."},
             )
             pros_reb, def_reb = await self._lawyers.generate_cross_exam(
-                request.input_text, docket, opening_verified, credibility, mode=request.mode
+                effective_input, docket, opening_verified, credibility, mode=request.mode
             )
 
             cross_pending: list[PendingExhibitItem] = []
@@ -371,7 +481,7 @@ class TrialRunner:
                 )
                 active_exhibits = [e for e in all_exhibits if e.is_admitted]
                 async for item in self.jury_service.deliberate_stream(
-                    request.input_text, active_exhibits, credibility
+                    effective_input, active_exhibits, credibility
                 ):
                     if isinstance(item, JurorVote):
                         yield SSEEvent(
@@ -388,7 +498,7 @@ class TrialRunner:
                     StoredTrial(
                         trial_id=trial_id,
                         mode=request.mode,
-                        input_text=request.input_text,
+                        input_text=effective_input,
                         sources=source_summaries,
                         exhibits=all_exhibits,
                         credibility=credibility,

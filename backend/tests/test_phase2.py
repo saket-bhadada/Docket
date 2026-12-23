@@ -26,7 +26,11 @@ from backend.models import (
 )
 from backend.services.lawyers import CrossExamOutput, LawyerService, OpeningBriefOutput
 from backend.services.llm_client import LLMCallResult, LLMClient
-from backend.services.trial_runner import TrialRunner, apply_exhibit_to_state
+from backend.services.trial_runner import (
+    TrialRunner,
+    apply_exhibit_to_state,
+    normalize_claim_input,
+)
 
 LIVE = bool(os.getenv("RUN_LIVE_TESTS"))
 
@@ -350,7 +354,10 @@ async def test_lawyer_service_concurrent_and_graceful_degradation(monkeypatch: p
     async def _fake_call_json(role: str, system_prompt: str, user_prompt: str, schema: Any, **_: Any) -> Any:
         nonlocal call_count
         call_count += 1
-        assert role == "lawyer"
+        if "PROSECUTION COUNSEL" in system_prompt:
+            assert role == "prosecution_lawyer"
+        else:
+            assert role == "defence_lawyer"
         if "PROSECUTION COUNSEL" in system_prompt and "Opening Brief" in user_prompt:
             raise RuntimeError("Simulated upstream LLM outage for prosecution")
         if "Opening Brief" in user_prompt:
@@ -408,6 +415,52 @@ async def test_lawyer_service_concurrent_and_graceful_degradation(monkeypatch: p
     assert pros_reb is not None and pros_reb.exhibit.source_id == "SRC-1"
     assert def_reb is not None
     assert call_count == 4
+
+
+async def test_both_lawyers_failing_emits_lawyer_llm_failed_and_question_norm() -> None:
+    # 1. Question normalization checks
+    norm1, note1 = normalize_claim_input("Is the earth round or flat?", TrialMode.claim)
+    assert norm1 == "The earth is round (not flat)"
+    assert note1 is not None and "The earth is round (not flat)" in note1
+
+    norm2, note2 = normalize_claim_input("whether the earth is round or flat", TrialMode.claim)
+    assert norm2 == "The earth is round (not flat)"
+    assert note2 is not None
+
+    norm3, note3 = normalize_claim_input("Does coffee reduce mortality?", TrialMode.claim)
+    assert norm3 == "Does coffee reduce mortality?" and note3 is None
+
+    # 2. Both lawyers failing in Opening emits trial_error(LAWYER_LLM_FAILED) instead of 0-exhibit HUNG JURY
+    class _BothFailLawyers:
+        async def generate_opening_briefs(
+            self, claim: str, docket: dict[str, SourceDocument], mode: TrialMode = TrialMode.claim
+        ) -> tuple[OpeningBriefOutput, OpeningBriefOutput]:
+            return (
+                OpeningBriefOutput(thesis="Failed", exhibits=[], error="rate_limited_429: 8000 TPM exceeded"),
+                OpeningBriefOutput(thesis="Failed", exhibits=[], error="rate_limited_429: 8000 TPM exceeded"),
+            )
+
+    runner = TrialRunner(
+        discovery=_FakeDiscovery(),  # type: ignore[arg-type]
+        lawyers=_BothFailLawyers(),  # type: ignore[arg-type]
+        bailiff=_FakeBailiff(),  # type: ignore[arg-type]
+    )
+    events = [
+        e
+        async for e in runner.run_trial_stream(
+            TrialRequest(mode=TrialMode.claim, input_text="Is the earth round or flat?")
+        )
+    ]
+    assert events[0].event == "trial_started"
+    assert events[0].data["input_text"] == "The earth is round (not flat)"
+    assert any(
+        e.event == "phase_update" and "Normalized question into testable claim" in e.data.get("message", "")
+        for e in events
+    )
+    assert events[-1].event == "trial_error"
+    assert events[-1].data["code"] == "LAWYER_LLM_FAILED"
+    assert "429" in events[-1].data["message"]
+    assert events[-1].data["recoverable"] is True
 
 
 # ---------------------------------------------------------------------------

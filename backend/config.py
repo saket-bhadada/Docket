@@ -53,6 +53,16 @@ ROLE_MODELS: dict[str, tuple[ModelSpec, ...]] = {
         ModelSpec("groq", "qwen/qwen3.8-27b", "Alibaba Qwen", True),
         ModelSpec("groq", "openai/gpt-oss-20b", "OpenAI GPT-OSS", True),
     ),
+    "prosecution_lawyer": (
+        ModelSpec("groq", "openai/gpt-oss-120b", "OpenAI GPT-OSS", True),
+        ModelSpec("groq", "openai/gpt-oss-20b", "OpenAI GPT-OSS", True),
+        ModelSpec("openrouter", "google/gemma-4-26b-a4b-it:free", "Google Gemma", False),
+    ),
+    "defence_lawyer": (
+        ModelSpec("groq", "qwen/qwen3.8-27b", "Alibaba Qwen", True),
+        ModelSpec("groq", "openai/gpt-oss-20b", "OpenAI GPT-OSS", True),
+        ModelSpec("openrouter", "google/gemma-4-26b-a4b-it:free", "Google Gemma", False),
+    ),
     "bailiff": (
         ModelSpec("groq", "openai/gpt-oss-20b", "OpenAI GPT-OSS", True),
         ModelSpec("groq", "qwen/qwen3.8-27b", "Alibaba Qwen", True),
@@ -88,7 +98,8 @@ JINA_TIMEOUT_SECONDS = 5.0
 SEARCH_TIMEOUT_SECONDS = 8.0
 MAX_DISCOVERY_SOURCES = 6
 MAX_SOURCE_TEXT_CHARS = 25000  # kept in RAM for rapidfuzz + ±500-char slicing
-LAWYER_PROMPT_CHARS_PER_SOURCE = 2400  # prevents Groq free-tier TPM bursts
+LAWYER_PROMPT_CHARS_PER_SOURCE = 1300  # keeps concurrent prompts well below Groq 8K TPM
+MAX_LAWYER_PROMPT_SOURCES = 5  # max ok sources formatted into lawyer prompt
 FUZZY_MATCH_THRESHOLD = 82.0
 CONTEXT_WINDOW_RADIUS = 500
 
@@ -110,6 +121,13 @@ CREDIBILITY_PENALTIES: dict[str, int] = {
     "OVERREACH": PENALTY_OVERREACH,
     "UNREACHABLE": PENALTY_UNREACHABLE,
 }
+
+
+# ---------------------------------------------------------------------------
+# CORS defaults
+# ---------------------------------------------------------------------------
+DEFAULT_ALLOWED_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
+DEFAULT_ALLOWED_ORIGIN_REGEX = r"^https://.*\.vercel\.app$"
 
 
 # ---------------------------------------------------------------------------
@@ -138,7 +156,8 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     openrouter_api_key: str = ""
     tavily_api_key: str = ""
-    allowed_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    allowed_origins: str = DEFAULT_ALLOWED_ORIGINS
+    allowed_origin_regex: str = DEFAULT_ALLOWED_ORIGIN_REGEX
     log_level: str = "INFO"
 
     @classmethod
@@ -173,7 +192,17 @@ class Settings(BaseSettings):
 
     @property
     def allowed_origins_list(self) -> list[str]:
-        return [o.strip() for o in self.allowed_origins.split(",") if o.strip()]
+        cleaned: list[str] = []
+        for raw in self.allowed_origins.split(","):
+            origin = raw.strip().rstrip("/")
+            if origin and origin not in cleaned:
+                cleaned.append(origin)
+        return cleaned
+
+    @property
+    def effective_origin_regex(self) -> str | None:
+        cleaned = self.allowed_origin_regex.strip().strip("\"'").strip()
+        return cleaned or None
 
     def api_key_for(self, provider: str) -> str:
         if provider == "groq":

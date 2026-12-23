@@ -11,10 +11,12 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from typing import Sequence
+import re
+from typing import Optional, Sequence
 
 from pydantic import BaseModel, Field, field_validator
 
+from backend.config import MAX_LAWYER_PROMPT_SOURCES, ROLE_MODELS
 from backend.models import (
     BailiffStatus,
     CredibilityLedger,
@@ -44,6 +46,7 @@ _PERJURY_STRIKE_TIERS = {
 class OpeningBriefOutput(BaseModel):
     thesis: str
     exhibits: list[RawExhibitSubmission] = Field(default_factory=list, max_length=3)
+    error: Optional[str] = None
 
 
 class _LLMOpeningBriefSchema(BaseModel):
@@ -94,7 +97,18 @@ def _subject_label(mode: TrialMode) -> str:
     return "chatbot response under audit" if mode == TrialMode.CHATBOT_AUDIT else "claim on trial"
 
 
-def _side_mandate(side: Side, mode: TrialMode) -> tuple[str, str]:
+_YES_NO_QUESTION_RE = re.compile(
+    r"^(?:is|are|was|were|does|do|did|can|could|will|would|should|has|have)\b",
+    re.IGNORECASE,
+)
+
+
+def _is_yes_no_question(claim: str) -> bool:
+    stripped = (claim or "").strip()
+    return bool(stripped) and (stripped.endswith("?") or bool(_YES_NO_QUESTION_RE.match(stripped)))
+
+
+def _side_mandate(side: Side, mode: TrialMode, claim: str = "") -> tuple[str, str]:
     if mode == TrialMode.CHATBOT_AUDIT:
         if side == Side.prosecution:
             return (
@@ -117,14 +131,24 @@ def _side_mandate(side: Side, mode: TrialMode) -> tuple[str, str]:
         )
 
     subject = _subject_label(mode)
+    question_clause_pros = (
+        " If the input is phrased as a Yes/No question, you argue NO / FALSE."
+        if _is_yes_no_question(claim)
+        else ""
+    )
+    question_clause_def = (
+        " If the input is phrased as a Yes/No question, you argue YES / TRUE."
+        if _is_yes_no_question(claim)
+        else ""
+    )
     if side == Side.prosecution:
         return (
             "PROSECUTION COUNSEL",
-            f"You MUST argue vigorously that the {subject} is FALSE, MISLEADING, OVERSTATED, or UNSUPPORTED by rigorous evidence.",
+            f"You MUST argue vigorously that the {subject} is FALSE, MISLEADING, OVERSTATED, or UNSUPPORTED by rigorous evidence.{question_clause_pros}",
         )
     return (
         "DEFENCE COUNSEL",
-        f"You MUST argue vigorously that the {subject} is TRUE, ACCURATE, PLAUSIBLE, or SUPPORTED by the evidence.",
+        f"You MUST argue vigorously that the {subject} is TRUE, ACCURATE, PLAUSIBLE, or SUPPORTED by the evidence.{question_clause_def}",
     )
 
 
@@ -142,8 +166,8 @@ def _audit_extra_rules(side: Side, mode: TrialMode) -> str:
     )
 
 
-def _opening_system_prompt(side: Side, mode: TrialMode, valid_source_ids: Sequence[str]) -> str:
-    title, mandate = _side_mandate(side, mode)
+def _opening_system_prompt(side: Side, mode: TrialMode, valid_source_ids: Sequence[str], claim: str = "") -> str:
+    title, mandate = _side_mandate(side, mode, claim=claim)
     ids_csv = ", ".join(valid_source_ids)
     extra = _audit_extra_rules(side, mode)
     return (
@@ -159,8 +183,8 @@ def _opening_system_prompt(side: Side, mode: TrialMode, valid_source_ids: Sequen
     )
 
 
-def _cross_exam_system_prompt(side: Side, mode: TrialMode, valid_source_ids: Sequence[str]) -> str:
-    title, mandate = _side_mandate(side, mode)
+def _cross_exam_system_prompt(side: Side, mode: TrialMode, valid_source_ids: Sequence[str], claim: str = "") -> str:
+    title, mandate = _side_mandate(side, mode, claim=claim)
     ids_csv = ", ".join(valid_source_ids)
     extra = _audit_extra_rules(side, mode)
     return (
@@ -235,7 +259,15 @@ class LawyerService:
 
     @staticmethod
     def _admissible_source_ids(docket: dict[str, SourceDocument]) -> list[str]:
-        return [sid for sid, doc in docket.items() if doc.fetch_status == "ok" and doc.cleaned_text]
+        ok_ids = [sid for sid, doc in docket.items() if doc.fetch_status == "ok" and doc.cleaned_text]
+        return ok_ids[:MAX_LAWYER_PROMPT_SOURCES]
+
+    def _role_for_side(self, side: Side) -> str:
+        desired = "prosecution_lawyer" if side == Side.prosecution else "defence_lawyer"
+        configured = getattr(self._llm, "_role_models", ROLE_MODELS)
+        if isinstance(configured, dict) and desired not in configured:
+            return "lawyer"
+        return desired
 
     async def _one_opening(
         self,
@@ -247,7 +279,7 @@ class LawyerService:
     ) -> OpeningBriefOutput:
         if not valid_ids:
             return OpeningBriefOutput(thesis="No admissible sources available in docket.", exhibits=[])
-        sys_prompt = _opening_system_prompt(side, mode, valid_ids)
+        sys_prompt = _opening_system_prompt(side, mode, valid_ids, claim=claim)
         header = (
             "CHATBOT RESPONSE ON THE DEFENCE STAND (chatbot_audit):"
             if mode == TrialMode.CHATBOT_AUDIT
@@ -258,21 +290,23 @@ class LawyerService:
             f"DISCOVERY DOCKET:\n{docket_text}\n\n"
             "File your Opening Brief JSON now."
         )
+        role_name = self._role_for_side(side)
         try:
             res = await self._llm.call_json(
-                role="lawyer",
+                role=role_name,
                 system_prompt=sys_prompt,
                 user_prompt=user_prompt,
                 schema=_LLMOpeningBriefSchema,
                 temperature=0.25,
-                max_tokens=1400,
+                max_tokens=900,
             )
             return OpeningBriefOutput(thesis=res.parsed.thesis.strip(), exhibits=res.parsed.exhibits)
         except Exception as exc:  # noqa: BLE001 — degrade gracefully if one counsel fails
-            logger.warning("Opening brief generation failed for %s: %s", side.value, exc)
+            logger.error("%s opening brief failed: %s", side.value.capitalize(), exc)
             return OpeningBriefOutput(
                 thesis=f"{side.value.capitalize()} counsel could not file an opening brief due to upstream error.",
                 exhibits=[],
+                error=str(exc),
             )
 
     async def generate_opening_briefs(
@@ -301,7 +335,7 @@ class LawyerService:
     ) -> CrossExamOutput | None:
         if not valid_ids:
             return None
-        sys_prompt = _cross_exam_system_prompt(side, mode, valid_ids)
+        sys_prompt = _cross_exam_system_prompt(side, mode, valid_ids, claim=claim)
         context_block = _summarize_opening_for_cross_exam(side, opening_exhibits, credibility)
         header = (
             "CHATBOT RESPONSE ON THE DEFENCE STAND (chatbot_audit):"
@@ -314,9 +348,10 @@ class LawyerService:
             f"DISCOVERY DOCKET:\n{docket_text}\n\n"
             "File your Cross-Examination Rebuttal JSON now (strictly 1 exhibit)."
         )
+        role_name = self._role_for_side(side)
         try:
             res = await self._llm.call_json(
-                role="lawyer",
+                role=role_name,
                 system_prompt=sys_prompt,
                 user_prompt=user_prompt,
                 schema=CrossExamOutput,
@@ -325,7 +360,7 @@ class LawyerService:
             )
             return res.parsed
         except Exception as exc:  # noqa: BLE001 — degrade gracefully
-            logger.warning("Cross-examination generation failed for %s: %s", side.value, exc)
+            logger.error("%s cross-examination generation failed: %s", side.value.capitalize(), exc)
             return None
 
     async def generate_cross_exam(

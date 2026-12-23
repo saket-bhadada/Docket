@@ -205,11 +205,11 @@ class LLMClient:
         """
         client = self._get_client(spec.provider)
         variants: list[tuple[bool, bool]] = (
-            [(True, True), (False, True), (False, False)]
+            [(True, True), (False, True), (True, False), (False, False)]
             if spec.supports_reasoning_effort
             else [(False, True), (False, False)]
         )
-        last_exc: BadRequestError | None = None
+        last_exc: Exception | None = None
         for use_reasoning, use_json_mode in variants:
             kwargs: dict[str, Any] = {
                 "model": spec.model_id,
@@ -235,7 +235,15 @@ class LLMClient:
                 raise EmptyCompletionError(f"{spec.model_id} returned no choices")
             content = response.choices[0].message.content
             if not content or not content.strip():
-                raise EmptyCompletionError(f"{spec.model_id} returned empty content")
+                empty_err = EmptyCompletionError(f"{spec.model_id} returned empty content")
+                if use_reasoning:
+                    last_exc = empty_err
+                    logger.info(
+                        "Empty content from %s with reasoning_effort='low'; retrying without reasoning_effort",
+                        spec.model_id,
+                    )
+                    continue
+                raise empty_err
             return content
         assert last_exc is not None
         raise last_exc

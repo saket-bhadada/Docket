@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 import sys
 import time
 from collections import Counter
@@ -373,13 +374,45 @@ def compute_benchmark_metrics(
 
 
 # ---------------------------------------------------------------------------
-# Live evaluation routines
+# Live evaluation routines (with transient rate-limit backoff & atomic writes)
 # ---------------------------------------------------------------------------
+RATE_LIMIT_BACKOFF_SECONDS = 8.0
+
+
+def _is_transient_rate_limit_error(exc_or_text: Any) -> bool:
+    msg = str(exc_or_text).lower()
+    return any(
+        token in msg
+        for token in ("429", "rate limit", "ratelimit", "too many requests", "quota", "timeout")
+    )
+
+
+def _atomic_write_json(target_path: Path, payload: Any) -> None:
+    target_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = target_path.with_name(f"{target_path.name}.{os.getpid()}.tmp")
+    serialized = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
+    try:
+        tmp_path.write_text(serialized, encoding="utf-8")
+        os.replace(tmp_path, target_path)
+    except Exception:
+        if tmp_path.exists():
+            tmp_path.unlink(missing_ok=True)
+        raise
+
+
+def _append_checkpoint_record(checkpoint_path: Path, record: dict[str, Any]) -> None:
+    checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
+    with checkpoint_path.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+        fh.flush()
+
+
 async def _evaluate_baseline_on_docket(
     item: dict[str, Any],
     docket: dict[str, SourceDocument],
     llm: LLMClient,
     discovery_ms: int,
+    backoff_s: float = RATE_LIMIT_BACKOFF_SECONDS,
 ) -> dict[str, Any]:
     docket_text = format_docket_for_lawyer(docket)
     user_prompt = (
@@ -389,24 +422,36 @@ async def _evaluate_baseline_on_docket(
         "Return your single-model fact-check JSON now."
     )
     t0 = time.perf_counter()
-    try:
-        res = await llm.call_json(
-            role="baseline",
-            system_prompt=_BASELINE_SYSTEM_PROMPT,
-            user_prompt=user_prompt,
-            schema=BaselineOutput,
-            temperature=0.15,
-            max_tokens=900,
-        )
-        verdict_str = res.parsed.verdict.value
-        confidence = float(res.parsed.confidence)
-        tot_cit, unsup_cit = audit_citations_against_docket(res.parsed.cited_claims, docket)
-        reasoning = res.parsed.reasoning
-    except Exception as exc:  # noqa: BLE001
-        verdict_str = "UNVERIFIABLE"
-        confidence = 0.0
-        tot_cit, unsup_cit = 0, 0
-        reasoning = f"Baseline error: {exc}"
+    verdict_str = "UNVERIFIABLE"
+    confidence = 0.0
+    tot_cit, unsup_cit = 0, 0
+    reasoning = ""
+
+    for attempt in range(2):
+        try:
+            res = await llm.call_json(
+                role="baseline",
+                system_prompt=_BASELINE_SYSTEM_PROMPT,
+                user_prompt=user_prompt,
+                schema=BaselineOutput,
+                temperature=0.15,
+                max_tokens=900,
+            )
+            verdict_str = res.parsed.verdict.value
+            confidence = float(res.parsed.confidence)
+            tot_cit, unsup_cit = audit_citations_against_docket(res.parsed.cited_claims, docket)
+            reasoning = res.parsed.reasoning
+            break
+        except Exception as exc:  # noqa: BLE001
+            if attempt == 0 and backoff_s > 0 and _is_transient_rate_limit_error(exc):
+                print(f"   [BACKOFF] Baseline rate-limit/timeout on {item['id']}; sleeping {backoff_s:.1f}s...")
+                await asyncio.sleep(backoff_s)
+                continue
+            verdict_str = "UNVERIFIABLE"
+            confidence = 0.0
+            tot_cit, unsup_cit = 0, 0
+            reasoning = f"Baseline error: {exc}"
+            break
 
     elapsed_ms = discovery_ms + int((time.perf_counter() - t0) * 1000)
     acceptable = {_verdict_norm(v) for v in item["acceptable_verdicts"]}
@@ -426,24 +471,40 @@ async def _evaluate_perjury_on_docket(
     docket: dict[str, SourceDocument],
     llm: LLMClient,
     discovery_ms: int,
+    backoff_s: float = RATE_LIMIT_BACKOFF_SECONDS,
 ) -> dict[str, Any]:
-    store = TrialStore()
-    runner = TrialRunner(
-        discovery=_PreloadedDiscovery(docket),  # type: ignore[arg-type]
-        lawyers=LawyerService(llm_client=llm),
-        bailiff=BailiffService(llm_client=llm),
-        jury_service=JuryService(llm_client=llm),
-        trial_store=store,
-    )
     req = TrialRequest(mode=TrialMode(item["mode"]), input_text=item["input_text"])
+    stored: StoredTrial | None = None
+    elapsed_ms = discovery_ms
 
-    t0 = time.perf_counter()
-    trial_id: str | None = None
-    async for evt in runner.run_trial_stream(req):
-        trial_id = evt.trial_id
+    for attempt in range(2):
+        store = TrialStore()
+        runner = TrialRunner(
+            discovery=_PreloadedDiscovery(docket),  # type: ignore[arg-type]
+            lawyers=LawyerService(llm_client=llm),
+            bailiff=BailiffService(llm_client=llm),
+            jury_service=JuryService(llm_client=llm),
+            trial_store=store,
+        )
+        t0 = time.perf_counter()
+        trial_id: str | None = None
+        stream_error: str | None = None
+        try:
+            async for evt in runner.run_trial_stream(req):
+                trial_id = evt.trial_id
+                if evt.event == "trial_error":
+                    stream_error = str(evt.data.get("message", evt.data))
+        except Exception as exc:  # noqa: BLE001
+            stream_error = str(exc)
 
-    elapsed_ms = discovery_ms + int((time.perf_counter() - t0) * 1000)
-    stored: StoredTrial | None = store.get(trial_id) if trial_id else None
+        elapsed_ms = discovery_ms + int((time.perf_counter() - t0) * 1000)
+        stored = store.get(trial_id) if trial_id else None
+
+        if stream_error and attempt == 0 and backoff_s > 0 and _is_transient_rate_limit_error(stream_error):
+            print(f"   [BACKOFF] PERJURY transient rate-limit on {item['id']}; sleeping {backoff_s:.1f}s...")
+            await asyncio.sleep(backoff_s)
+            continue
+        break
 
     tier_counts = {k: 0 for k in PERJURY_TIER_KEYS}
     admitted_citations = 0
@@ -536,11 +597,17 @@ async def run_benchmark_cli(args: argparse.Namespace) -> dict[str, Any]:
     model_cfg = _default_model_config(args.seat3_groq)
 
     records_in_order: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
     ran_live_count = 0
+    backoff_s = float(getattr(args, "backoff", RATE_LIMIT_BACKOFF_SECONDS))
 
     async with LLMClient(settings=settings, role_models=role_models) as llm, DiscoveryService(settings=settings) as discovery:
         for idx, item in enumerate(target_claims, start=1):
             cid = str(item["id"])
+            if cid in seen_ids:
+                continue
+            seen_ids.add(cid)
+
             if cid in completed_by_id:
                 records_in_order.append(completed_by_id[cid])
                 print(f"[{idx}/{len(target_claims)}] {cid} ({item['stratum']}) -> skipped (already in checkpoint)")
@@ -550,17 +617,54 @@ async def run_benchmark_cli(args: argparse.Namespace) -> dict[str, Any]:
                 await asyncio.sleep(args.delay)
 
             print(f"[{idx}/{len(target_claims)}] Evaluating {cid} [{item['stratum']}] {item['input_text'][:72]}...")
-            t_disc = time.perf_counter()
-            if item["mode"] == TrialMode.CHATBOT_AUDIT.value:
-                audit_urls = extract_urls_from_text(item["input_text"])
-                search_q = distill_search_query(item["input_text"]) or item["input_text"][:180]
-                docket = await discovery.build_docket(search_q, extra_urls=audit_urls)
-            else:
-                docket = await discovery.build_docket(item["input_text"])
-            disc_ms = int((time.perf_counter() - t_disc) * 1000)
+            try:
+                t_disc = time.perf_counter()
+                docket: dict[str, SourceDocument] = {}
+                for disc_attempt in range(2):
+                    if item["mode"] == TrialMode.CHATBOT_AUDIT.value:
+                        audit_urls = extract_urls_from_text(item["input_text"])
+                        search_q = distill_search_query(item["input_text"]) or item["input_text"][:180]
+                        docket = await discovery.build_docket(search_q, extra_urls=audit_urls)
+                    else:
+                        docket = await discovery.build_docket(item["input_text"])
 
-            baseline_res = await _evaluate_baseline_on_docket(item, docket, llm, disc_ms)
-            perjury_res = await _evaluate_perjury_on_docket(item, docket, llm, disc_ms)
+                    ok_count = sum(1 for d in docket.values() if d.fetch_status == "ok")
+                    if ok_count > 0 or disc_attempt == 1:
+                        break
+                    if backoff_s > 0:
+                        print(f"   [BACKOFF] Discovery returned 0 ok sources for {cid}; sleeping {backoff_s:.1f}s...")
+                        await asyncio.sleep(backoff_s)
+
+                disc_ms = int((time.perf_counter() - t_disc) * 1000)
+
+                baseline_res = await _evaluate_baseline_on_docket(
+                    item, docket, llm, disc_ms, backoff_s=backoff_s
+                )
+                perjury_res = await _evaluate_perjury_on_docket(
+                    item, docket, llm, disc_ms, backoff_s=backoff_s
+                )
+            except Exception as exc:  # noqa: BLE001
+                print(f"   [ERROR] Unexpected error on {cid}: {exc} (recording graceful fallback)")
+                baseline_res = {
+                    "verdict": "UNVERIFIABLE",
+                    "is_correct": False,
+                    "confidence": 0.0,
+                    "total_citations": 0,
+                    "unsupported_citations": 0,
+                    "latency_ms": 0,
+                    "reasoning": f"Claim error: {exc}",
+                }
+                perjury_res = {
+                    "verdict": "HUNG_JURY",
+                    "consensus": "HUNG_JURY",
+                    "is_correct": "HUNG_JURY" in {_verdict_norm(v) for v in item["acceptable_verdicts"]},
+                    "confidence": 0.0,
+                    "total_citations": 0,
+                    "unsupported_citations": 0,
+                    "tier_counts": {k: 0 for k in PERJURY_TIER_KEYS},
+                    "latency_ms": 0,
+                    "error": str(exc),
+                }
 
             record = {
                 "id": cid,
@@ -572,11 +676,11 @@ async def run_benchmark_cli(args: argparse.Namespace) -> dict[str, Any]:
                 "baseline": baseline_res,
                 "perjury": perjury_res,
             }
+            completed_by_id[cid] = record
             records_in_order.append(record)
             ran_live_count += 1
 
-            with checkpoint_path.open("a", encoding="utf-8") as fh:
-                fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+            _append_checkpoint_record(checkpoint_path, record)
 
             print(
                 f"   Baseline: {baseline_res['verdict']} (correct={baseline_res['is_correct']}, "
@@ -586,7 +690,7 @@ async def run_benchmark_cli(args: argparse.Namespace) -> dict[str, Any]:
             )
 
     summary = compute_benchmark_metrics(records_in_order, model_config=model_cfg)
-    output_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    _atomic_write_json(output_path, summary)
 
     print("\n=== BENCHMARK SUMMARY ===")
     print(f"Evaluated: {summary['total_evaluated']} claims -> {output_path}")
@@ -607,6 +711,12 @@ def main() -> None:
     parser.add_argument("--limit", type=int, default=50, help="Max claims to evaluate (default: 50)")
     parser.add_argument("--resume", action="store_true", help="Resume from existing results_checkpoint.jsonl")
     parser.add_argument("--delay", type=float, default=2.5, help="Delay in seconds between claims (default: 2.5)")
+    parser.add_argument(
+        "--backoff",
+        type=float,
+        default=RATE_LIMIT_BACKOFF_SECONDS,
+        help="Backoff sleep in seconds on transient rate-limit errors (default: 8.0)",
+    )
     parser.add_argument(
         "--seat3-groq",
         action="store_true",

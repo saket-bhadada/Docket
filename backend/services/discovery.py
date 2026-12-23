@@ -39,6 +39,7 @@ from backend.config import (
     JINA_TIMEOUT_SECONDS,
     LAWYER_PROMPT_CHARS_PER_SOURCE,
     MAX_DISCOVERY_SOURCES,
+    MAX_LAWYER_PROMPT_SOURCES,
     MAX_SOURCE_TEXT_CHARS,
     MIN_EXTRACTED_CHARS,
     SEARCH_TIMEOUT_SECONDS,
@@ -227,8 +228,11 @@ def _truncate_at_word(text: str, limit: int) -> tuple[str, bool]:
     return cut.rstrip(), True
 
 
-def format_docket_for_lawyer(docket: dict[str, SourceDocument]) -> str:
-    """Render only ``ok`` sources for a lawyer prompt, capped per source."""
+def format_docket_for_lawyer(
+    docket: dict[str, SourceDocument],
+    max_sources: int = MAX_LAWYER_PROMPT_SOURCES,
+) -> str:
+    """Render up to ``max_sources`` ``ok`` sources for a lawyer prompt, capped per source."""
     blocks: list[str] = []
     for source_id, doc in docket.items():
         if doc.fetch_status != "ok" or not doc.cleaned_text:
@@ -236,6 +240,8 @@ def format_docket_for_lawyer(docket: dict[str, SourceDocument]) -> str:
         excerpt, truncated = _truncate_at_word(doc.cleaned_text, LAWYER_PROMPT_CHARS_PER_SOURCE)
         suffix = "\n[…excerpt truncated…]" if truncated else ""
         blocks.append(f"[{source_id}] {doc.title} ({doc.domain}) [{doc.origin}]\nURL: {doc.url}\n{excerpt}{suffix}")
+        if len(blocks) >= max_sources:
+            break
     if not blocks:
         return "(No admissible sources were retrieved.)"
     return "\n\n---\n\n".join(blocks)

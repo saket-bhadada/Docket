@@ -87,6 +87,105 @@ function formatFastApiDetail(detail, fallbackMessage) {
   return String(detail);
 }
 
+async function parseJsonOrThrow(res, fallbackMessage) {
+  if (!res.ok) {
+    let errMsg = `${fallbackMessage} (HTTP ${res.status})`;
+    try {
+      const errJson = await res.json();
+      errMsg = formatFastApiDetail(errJson?.detail, errMsg);
+    } catch {
+      const text = await res.text().catch(() => "");
+      if (text) errMsg = text.slice(0, 280);
+    }
+    const err = new Error(errMsg);
+    err.status = res.status;
+    throw err;
+  }
+  return res.json();
+}
+
+/**
+ * Run a counterfactual "Collapse the Case" re-vote (`POST /api/trial/re-vote`).
+ * Always forwards stateless `*_fallback` fields so Render free-tier worker restarts
+ * still succeed with HTTP 200.
+ *
+ * @param {object} payload
+ * @returns {Promise<object>} ReVoteResponse
+ */
+export async function postReVote({
+  trial_id,
+  removed_exhibit_ids = [],
+  reinstated_exhibit_ids = [],
+  claim_fallback = null,
+  exhibits_fallback = null,
+  credibility_fallback = null,
+  original_verdict_fallback = null,
+}) {
+  const res = await fetch(`${API_BASE}/api/trial/re-vote`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify({
+      trial_id,
+      removed_exhibit_ids,
+      reinstated_exhibit_ids,
+      claim_fallback,
+      exhibits_fallback,
+      credibility_fallback,
+      original_verdict_fallback,
+    }),
+  });
+  return parseJsonOrThrow(res, "Counterfactual re-vote failed");
+}
+
+/**
+ * Run an automated leave-one-out / reinstate-one fragility stress test
+ * (`POST /api/trial/stress-test`).
+ *
+ * @param {object} payload
+ * @returns {Promise<object>} StressTestResponse
+ */
+export async function postStressTest({
+  trial_id,
+  max_exhibits_to_test = 4,
+  claim_fallback = null,
+  exhibits_fallback = null,
+  credibility_fallback = null,
+  original_verdict_fallback = null,
+}) {
+  const res = await fetch(`${API_BASE}/api/trial/stress-test`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify({
+      trial_id,
+      max_exhibits_to_test,
+      claim_fallback,
+      exhibits_fallback,
+      credibility_fallback,
+      original_verdict_fallback,
+    }),
+  });
+  return parseJsonOrThrow(res, "Fragility stress test failed");
+}
+
+/**
+ * Fetch 50-claim stratified benchmark evaluation results (`GET /api/benchmark`).
+ *
+ * @returns {Promise<object>}
+ */
+export async function fetchBenchmark() {
+  const res = await fetch(`${API_BASE}/api/benchmark`, {
+    method: "GET",
+    headers: { Accept: "application/json" },
+  });
+  return parseJsonOrThrow(res, "Failed to fetch benchmark data");
+}
+
 /**
  * Fetch pre-cached Instant Case File metadata (`GET /api/cases`).
  * @returns {Promise<Array>}
@@ -105,17 +204,43 @@ export async function fetchCachedCases() {
 
 /**
  * Fetch backend health (`GET /health`).
+ * Supports optional AbortSignal and per-attempt timeout so Render cold-start
+ * wake-up checks never stall indefinitely on half-open sockets.
+ *
+ * @param {{ signal?: AbortSignal, timeoutMs?: number }} [options]
  * @returns {Promise<object>}
  */
-export async function fetchHealth() {
-  const res = await fetch(`${API_BASE}/health`, {
-    method: "GET",
-    headers: { Accept: "application/json" },
-  });
-  if (!res.ok) {
-    throw new Error(`Backend health check failed (HTTP ${res.status})`);
+export async function fetchHealth({ signal, timeoutMs = 12000 } = {}) {
+  const controller = new AbortController();
+  const onParentAbort = () => controller.abort();
+  if (signal) {
+    if (signal.aborted) {
+      controller.abort();
+    } else {
+      signal.addEventListener("abort", onParentAbort, { once: true });
+    }
   }
-  return res.json();
+  const timerId =
+    timeoutMs > 0 ? setTimeout(() => controller.abort(), timeoutMs) : null;
+
+  try {
+    const res = await fetch(`${API_BASE}/health`, {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      signal: controller.signal,
+    });
+    if (!res.ok) {
+      throw new Error(`Backend health check failed (HTTP ${res.status})`);
+    }
+    return await res.json();
+  } finally {
+    if (timerId !== null) {
+      clearTimeout(timerId);
+    }
+    if (signal) {
+      signal.removeEventListener("abort", onParentAbort);
+    }
+  }
 }
 
 /**

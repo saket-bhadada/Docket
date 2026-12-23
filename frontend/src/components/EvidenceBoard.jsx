@@ -2,110 +2,100 @@ import React, {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
 import {
-  AlertOctagon,
   AlertTriangle,
-  Bot,
-  CheckCircle2,
-  ExternalLink,
-  FileSearch,
-  Layers,
-  Lock,
+  ArrowUpRight,
+  GitBranch,
+  KeyRound,
+  Loader2,
+  MinusCircle,
+  RotateCcw,
   ScanSearch,
+  ShieldAlert,
+  ShieldCheck,
+  Sparkles,
 } from "lucide-react";
+import {
+  formatSourceStatusPlain,
+  getPlainBailiffMeta,
+} from "../utils/plainLabels.js";
 
-function getTierVisuals(tier) {
-  switch (tier) {
-    case "ADMITTED":
-      return {
-        borderCls: "border-l-4 border-l-emerald-500 border-court-border",
-        bgCls: "bg-court-bg/85",
-        badgeCls:
-          "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/35",
-        badgeText: "ADMITTED",
-        stroke: "#10b981",
-        dash: "none",
-        pinCls: "bg-emerald-400 ring-emerald-500/40",
-        Icon: CheckCircle2,
-      };
-
-    case "PERJURY_OVERREACH":
-    case "CONTESTED":
-      return {
-        borderCls: "border-l-4 border-l-amber-500 border-amber-500/30",
-        bgCls: "bg-amber-950/10",
-        badgeCls: "bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/40",
-        badgeText: "CONTESTED (-10%)",
-        stroke: "#f59e0b",
-        dash: "6 4",
-        pinCls: "bg-amber-400 ring-amber-500/40",
-        Icon: AlertTriangle,
-      };
-
-    case "PERJURY_CONTEXT_AMPUTATION":
-      return {
-        borderCls: "border-l-4 border-l-red-500 border-red-500/35",
-        bgCls: "bg-red-950/15",
-        badgeCls:
-          "struck-stamp-badge bg-red-500/20 text-red-200 ring-1 ring-red-500/50",
-        badgeText: "STRUCK — CONTEXT AMPUTATION (-20%)",
-        stroke: "#ef4444",
-        dash: "3 4",
-        pinCls: "bg-red-500 ring-red-500/40",
-        Icon: AlertOctagon,
-      };
-
-    case "PERJURY_FABRICATED":
-      return {
-        borderCls: "border-l-4 border-l-red-500 border-red-500/35",
-        bgCls: "bg-red-950/15",
-        badgeCls:
-          "struck-stamp-badge bg-red-500/20 text-red-200 ring-1 ring-red-500/50",
-        badgeText: "STRUCK — FABRICATED (-25%)",
-        stroke: "#ef4444",
-        dash: "3 4",
-        pinCls: "bg-red-500 ring-red-500/40",
-        Icon: AlertOctagon,
-      };
-
-    case "INADMISSIBLE_UNREACHABLE":
-    default:
-      return {
-        borderCls: "border-l-4 border-l-slate-500 border-court-border",
-        bgCls: "bg-slate-900/40",
-        badgeCls: "bg-slate-700/40 text-slate-300 ring-1 ring-slate-600/50",
-        badgeText: "INADMISSIBLE (0% Penalty)",
-        stroke: "#64748b",
-        dash: "2 5",
-        pinCls: "bg-slate-400 ring-slate-500/40",
-        Icon: Lock,
-      };
-  }
-}
+const REINSTATABLE_TIERS = new Set([
+  "PERJURY_FABRICATED",
+  "PERJURY_CONTEXT_AMPUTATION",
+]);
 
 export default function EvidenceBoard({
   sources = [],
   exhibits = [],
-  totalSourceChars = 0,
   status = "idle",
+  hasRuling = false,
   hoveredExhibitId = null,
   onHoverExhibit,
   onInspectExhibit,
   exhibitBadges = {},
-  renderExhibitActions = null, // Phase 6 slot for Pull Exhibit / What If Lie Passed buttons
+  removedExhibitIds = [],
+  reinstatedExhibitIds = [],
+  isReVoting = false,
+  counterfactualError = null,
+  onTogglePullExhibit,
+  onToggleReinstateExhibit,
+  onResetCounterfactuals,
+  isStressTesting = false,
+  stressTestResult = null,
+  onRunStressTest,
 }) {
   const boardRef = useRef(null);
   const sourceNodeRefs = useRef({});
   const exhibitPinRefs = useRef({});
 
+  const [activeFilter, setActiveFilter] = useState("all"); // "all" | "verified" | "perjury" | "sources"
+  const [showSourceMap, setShowSourceMap] = useState(false);
   const [hoveredSourceId, setHoveredSourceId] = useState(null);
   const [svgSize, setSvgSize] = useState({ width: 0, height: 0 });
   const [threads, setThreads] = useState([]);
 
+  const removedSet = useMemo(() => new Set(removedExhibitIds), [removedExhibitIds]);
+  const reinstatedSet = useMemo(
+    () => new Set(reinstatedExhibitIds),
+    [reinstatedExhibitIds]
+  );
+
+  const canInteractCounterfactual = status === "complete" && hasRuling;
+  const hasCounterfactualEdits =
+    removedExhibitIds.length > 0 || reinstatedExhibitIds.length > 0;
+
+  const verifiedExhibits = useMemo(
+    () => exhibits.filter((ex) => ex.bailiff?.tier === "ADMITTED"),
+    [exhibits]
+  );
+  const perjuryExhibits = useMemo(
+    () =>
+      exhibits.filter((ex) =>
+        [
+          "PERJURY_FABRICATED",
+          "PERJURY_CONTEXT_AMPUTATION",
+          "PERJURY_OVERREACH",
+        ].includes(ex.bailiff?.tier)
+      ),
+    [exhibits]
+  );
+
+  const displayedExhibits = useMemo(() => {
+    if (activeFilter === "verified") return verifiedExhibits;
+    if (activeFilter === "perjury") return perjuryExhibits;
+    return exhibits;
+  }, [activeFilter, exhibits, perjuryExhibits, verifiedExhibits]);
+
   const recomputeThreads = useCallback(() => {
+    if (!showSourceMap || activeFilter === "sources") {
+      setThreads([]);
+      return;
+    }
     const boardEl = boardRef.current;
     if (!boardEl) return;
 
@@ -118,7 +108,7 @@ export default function EvidenceBoard({
     });
 
     const nextThreads = [];
-    for (const ex of exhibits) {
+    for (const ex of displayedExhibits) {
       const srcEl = sourceNodeRefs.current[ex.source_id];
       const pinEl = exhibitPinRefs.current[ex.exhibit_id];
       if (!srcEl || !pinEl) continue;
@@ -131,7 +121,7 @@ export default function EvidenceBoard({
       const x2 = pinRect.left - boardRect.left + pinRect.width / 2;
       const y2 = pinRect.top - boardRect.top + pinRect.height / 2;
 
-      const dy = Math.max(30, Math.abs(y2 - y1) * 0.45);
+      const dy = Math.max(28, Math.abs(y2 - y1) * 0.45);
       const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${x1.toFixed(1)} ${(
         y1 + dy
       ).toFixed(1)}, ${x2.toFixed(1)} ${(y2 - dy).toFixed(
@@ -144,54 +134,79 @@ export default function EvidenceBoard({
         sourceId: ex.source_id,
         tier: ex.bailiff?.tier || "ADMITTED",
         d,
-        x1,
-        y1,
-        x2,
-        y2,
       });
     }
     setThreads(nextThreads);
-  }, [exhibits]);
+  }, [activeFilter, displayedExhibits, showSourceMap]);
 
   useLayoutEffect(() => {
     recomputeThreads();
+    if (!showSourceMap) return undefined;
     const raf = requestAnimationFrame(recomputeThreads);
-    const settleTimer = setTimeout(recomputeThreads, 300);
+    const timer = setTimeout(recomputeThreads, 220);
     return () => {
       cancelAnimationFrame(raf);
-      clearTimeout(settleTimer);
+      clearTimeout(timer);
     };
-  }, [sources, exhibits, hoveredExhibitId, recomputeThreads]);
+  }, [
+    showSourceMap,
+    activeFilter,
+    sources,
+    displayedExhibits,
+    hoveredExhibitId,
+    removedExhibitIds,
+    reinstatedExhibitIds,
+    recomputeThreads,
+  ]);
 
   useEffect(() => {
+    if (!showSourceMap) return undefined;
     const boardEl = boardRef.current;
     if (!boardEl) return undefined;
 
     let observer = null;
     if (typeof ResizeObserver !== "undefined") {
-      observer = new ResizeObserver(() => {
-        recomputeThreads();
-      });
+      observer = new ResizeObserver(recomputeThreads);
       observer.observe(boardEl);
     }
     window.addEventListener("resize", recomputeThreads);
-
     return () => {
       if (observer) observer.disconnect();
       window.removeEventListener("resize", recomputeThreads);
     };
-  }, [recomputeThreads]);
+  }, [recomputeThreads, showSourceMap]);
 
-  const hasActiveFilter = Boolean(hoveredExhibitId || hoveredSourceId);
+  const filterTabs = [
+    { id: "all", label: "All Evidence", count: exhibits.length },
+    { id: "verified", label: "Verified", count: verifiedExhibits.length },
+    {
+      id: "perjury",
+      label: "Caught Lying (Perjury)",
+      count: perjuryExhibits.length,
+    },
+    {
+      id: "sources",
+      label: `Sources (${
+        sources.length > 0 ? `SRC-1..${sources.length}` : "0"
+      })`,
+      count: sources.length,
+    },
+  ];
+
+  const isFragile =
+    stressTestResult?.classification &&
+    stressTestResult.classification.toUpperCase().startsWith("FRAGILE");
+
+  const hasActiveHover = Boolean(hoveredExhibitId || hoveredSourceId);
 
   return (
     <section
       ref={boardRef}
-      aria-label="Central Evidence Board"
-      className="relative flex min-h-[540px] flex-col rounded-xl border border-court-border bg-court-panel/90 p-4 shadow-xl sm:p-5"
+      aria-label="Evidence and What-If Lab"
+      className="relative rounded-2xl border border-white/[0.08] bg-[#0d0e12] p-6"
     >
-      {/* Dynamic SVG Provenance Thread Layer */}
-      {threads.length > 0 && svgSize.width > 0 ? (
+      {/* Optional SVG Source-Thread Map Layer */}
+      {showSourceMap && threads.length > 0 && svgSize.width > 0 ? (
         <svg
           width={svgSize.width}
           height={svgSize.height}
@@ -199,104 +214,129 @@ export default function EvidenceBoard({
           aria-hidden="true"
         >
           {threads.map((t) => {
-            const visuals = getTierVisuals(t.tier);
+            const meta = getPlainBailiffMeta(t.tier);
+            const isPulled = removedSet.has(t.exhibitId);
+            const isReinstated = reinstatedSet.has(t.exhibitId);
             const isHighlighted =
               hoveredExhibitId === t.exhibitId ||
               hoveredSourceId === t.sourceId;
-            const opacity = !hasActiveFilter
-              ? 0.34
-              : isHighlighted
-              ? 0.95
-              : 0.08;
-            const strokeWidth = isHighlighted ? 2.4 : 1.35;
+
+            let strokeColor = isHighlighted
+              ? meta.strokeColor
+              : "rgba(255,255,255,0.22)";
+            if (
+              t.tier === "PERJURY_FABRICATED" ||
+              t.tier === "PERJURY_CONTEXT_AMPUTATION"
+            ) {
+              strokeColor = "#ef4444";
+            }
+            let dash = meta.dash === "none" ? undefined : meta.dash;
+            let opacity = !hasActiveHover ? 0.3 : isHighlighted ? 0.92 : 0.08;
+            let width = isHighlighted ? 2 : 1.4;
+
+            if (isPulled) {
+              opacity = 0.14;
+              dash = "4 6";
+            } else if (isReinstated) {
+              strokeColor = "#f59e0b";
+              dash = "6 3";
+              opacity = 0.9;
+              width = 2.1;
+            }
 
             return (
-              <g key={t.id}>
-                <path
-                  d={t.d}
-                  fill="none"
-                  stroke={visuals.stroke}
-                  strokeWidth={strokeWidth}
-                  strokeDasharray={
-                    visuals.dash === "none" ? undefined : visuals.dash
-                  }
-                  strokeLinecap="round"
-                  style={{
-                    opacity,
-                    transition: "opacity 180ms ease, stroke-width 180ms ease",
-                  }}
-                />
-                {isHighlighted ? (
-                  <>
-                    <circle
-                      cx={t.x1}
-                      cy={t.y1}
-                      r={3.2}
-                      fill={visuals.stroke}
-                    />
-                    <circle
-                      cx={t.x2}
-                      cy={t.y2}
-                      r={3.2}
-                      fill={visuals.stroke}
-                    />
-                  </>
-                ) : null}
-              </g>
+              <path
+                key={t.id}
+                d={t.d}
+                fill="none"
+                stroke={strokeColor}
+                strokeWidth={width}
+                strokeDasharray={dash}
+                strokeLinecap="round"
+                style={{ opacity, transition: "opacity 180ms ease" }}
+              />
             );
           })}
         </svg>
       ) : null}
 
-      {/* Board Header */}
-      <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 border-b border-court-border pb-3">
-        <div className="flex items-center gap-2">
-          <Layers className="h-4 w-4 text-amber-400" />
-          <h2 className="font-display text-base font-bold tracking-wide text-slate-100">
-            Forensic Evidence Board
+      {/* Header + Filter Tabs + Optional Source Map Toggle */}
+      <div className="relative z-20 flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.07] pb-5">
+        <div>
+          <h2 className="text-lg font-medium text-white">
+            Evidence &amp;{" "}
+            <span className="font-serif text-xl italic font-normal text-zinc-300">
+              What-If
+            </span>{" "}
+            Lab
           </h2>
+          <p className="mt-0.5 text-xs text-zinc-400">
+            Every quote submitted by both AI lawyers, checked word-for-word
+            against the live web sources.
+          </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-slate-400">
-          <span>{sources.length} Docket Sources</span>
-          {totalSourceChars > 0 ? (
-            <span className="text-slate-500">
-              ({(totalSourceChars / 1000).toFixed(1)}k chars indexed)
-            </span>
-          ) : null}
-          <span className="text-slate-600">·</span>
-          <span>{exhibits.length} Audited Exhibits</span>
-        </div>
+        {activeFilter !== "sources" && sources.length > 0 && exhibits.length > 0 ? (
+          <button
+            type="button"
+            onClick={() => setShowSourceMap((v) => !v)}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
+              showSourceMap
+                ? "border-white/30 bg-white text-[#060608]"
+                : "border-white/10 bg-[#060608] text-zinc-300 hover:border-white/25 hover:text-white"
+            }`}
+          >
+            <GitBranch className="h-3.5 w-3.5" />
+            {showSourceMap ? "Hide Source Map" : "Show Source Map"}
+          </button>
+        ) : null}
       </div>
 
-      {/* Top Strip: Discovery Docket Source Pills */}
-      <div className="relative z-20 mt-3.5">
-        <div className="mb-2 flex items-center justify-between">
-          <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
-            Discovery Docket Nodes (Hover to trace provenance · Click to open source)
-          </span>
-        </div>
+      {/* Filter Tabs */}
+      <div
+        role="tablist"
+        aria-label="Filter Evidence"
+        className="relative z-20 mt-4 flex flex-wrap gap-2"
+      >
+        {filterTabs.map((tab) => {
+          const active = activeFilter === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setActiveFilter(tab.id)}
+              className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-medium transition ${
+                active
+                  ? "border-white/25 bg-white text-[#060608]"
+                  : "border-white/[0.08] bg-[#060608] text-zinc-300 hover:border-white/20 hover:text-white"
+              }`}
+            >
+              <span>{tab.label}</span>
+              <span
+                className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] ${
+                  active
+                    ? "bg-[#060608]/15 text-[#060608]"
+                    : "bg-white/[0.06] text-zinc-400"
+                }`}
+              >
+                {tab.count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
 
-        {sources.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-court-border bg-court-bg/50 px-4 py-3 text-xs text-slate-500">
-            {status === "streaming"
-              ? "Retrieving and extracting full-text primary sources..."
-              : "Convene a live trial or select an Instant Case File above to populate the Discovery Docket."}
+      {/* Source Map Top Nodes (only shown when user toggles "Show Source Map") */}
+      {showSourceMap && activeFilter !== "sources" && sources.length > 0 ? (
+        <div className="relative z-20 mt-5 rounded-xl border border-white/[0.07] bg-[#060608]/80 p-3.5">
+          <div className="mb-2 text-[11px] text-zinc-500">
+            Hover a source pill or evidence card to trace quote provenance:
           </div>
-        ) : (
           <div className="flex flex-wrap gap-2">
             {sources.map((src) => {
               const isOk = src.fetch_status === "ok";
-              const isCitation = src.origin === "chatbot_citation";
-              const connectedHovered =
-                hoveredSourceId === src.source_id ||
-                (hoveredExhibitId &&
-                  exhibits.some(
-                    (e) =>
-                      e.exhibit_id === hoveredExhibitId &&
-                      e.source_id === src.source_id
-                  ));
-
               return (
                 <a
                   key={src.source_id}
@@ -308,223 +348,347 @@ export default function EvidenceBoard({
                   rel="noopener noreferrer"
                   onMouseEnter={() => setHoveredSourceId(src.source_id)}
                   onMouseLeave={() => setHoveredSourceId(null)}
-                  title={`${src.title}\n${src.url} (${src.fetch_status})`}
-                  className={`group inline-flex max-w-[260px] items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs transition ${
-                    connectedHovered
-                      ? "border-amber-400/70 bg-court-elevated shadow-amber-glow"
-                      : "border-court-border bg-court-bg/90 hover:border-slate-600 hover:bg-court-elevated"
-                  }`}
+                  className="inline-flex max-w-[240px] items-center gap-2 rounded-lg border border-white/10 bg-[#0d0e12] px-2.5 py-1.5 text-xs text-zinc-300 transition hover:border-white/30 hover:text-white"
                 >
                   <span
-                    className={`h-2 w-2 shrink-0 rounded-full ${
-                      isOk ? "bg-emerald-400" : "bg-slate-500"
+                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                      isOk ? "bg-emerald-400" : "bg-zinc-500"
                     }`}
                   />
-                  <span className="shrink-0 font-mono text-[11px] font-bold text-slate-200">
+                  <span className="font-mono text-[11px] font-medium text-white">
                     {src.source_id}
                   </span>
-
-                  <span className="truncate text-[11px] text-slate-300">
+                  <span className="truncate text-[11px] text-zinc-400">
                     {src.domain || src.title}
                   </span>
-
-                  {isCitation ? (
-                    <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-red-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-red-300 ring-1 ring-red-500/35">
-                      <Bot className="h-2.5 w-2.5" />
-                      Chatbot Citation
-                    </span>
-                  ) : null}
-
-                  {!isOk ? (
-                    <span className="shrink-0 rounded bg-slate-800 px-1 py-0.5 font-mono text-[9px] uppercase text-slate-400">
-                      {src.fetch_status}
-                    </span>
-                  ) : null}
-
-                  <ExternalLink className="h-3 w-3 shrink-0 text-slate-500 opacity-75 group-hover:text-amber-300" />
                 </a>
               );
             })}
           </div>
-        )}
-      </div>
+        </div>
+      ) : null}
 
-      {/* Exhibit Card Grid (with top clearance channel so SVG threads arc cleanly) */}
-      <div className="relative z-20 mt-7 flex-1">
-        {exhibits.length === 0 ? (
-          <div className="flex h-64 flex-col items-center justify-center rounded-xl border border-dashed border-court-border bg-court-bg/40 p-6 text-center">
-            <FileSearch className="h-9 w-9 text-slate-600" />
-            <p className="mt-3 font-display text-base font-semibold text-slate-300">
-              {status === "streaming"
-                ? "Bailiff Standing By for Exhibit Verification"
-                : "Courtroom Evidence Record Empty"}
+      {/* Plain-English Post-Verdict Counterfactual Banner */}
+      {canInteractCounterfactual &&
+      exhibits.length > 0 &&
+      activeFilter !== "sources" ? (
+        <div className="relative z-20 mt-5 space-y-2 rounded-xl border border-white/[0.08] bg-[#060608] px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs leading-relaxed text-zinc-300">
+              Test how fragile this verdict is: remove any verified proof or let
+              a caught lie slide to make the 3 AI models re-vote live.
             </p>
-            <p className="mt-1 max-w-md text-xs leading-relaxed text-slate-500">
-              Every quote submitted by Prosecution and Defence is deterministically
-              fuzzy-matched against primary sources and audited across a ±500-character
-              context window before reaching the Blind 3-Model Jury.
+
+            <div className="flex flex-wrap items-center gap-2">
+              {isReVoting ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[11px] text-white">
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                  3 AI models re-voting...
+                </span>
+              ) : null}
+
+              {hasCounterfactualEdits ? (
+                <button
+                  type="button"
+                  disabled={isReVoting}
+                  onClick={onResetCounterfactuals}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-medium text-[#060608] transition hover:bg-zinc-200 disabled:opacity-50"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  Reset to Original
+                </button>
+              ) : null}
+            </div>
+          </div>
+
+          {counterfactualError ? (
+            <div className="flex items-center gap-2 rounded-lg border border-red-500/35 bg-red-950/30 px-3 py-2 text-xs text-red-200">
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-red-400" />
+              <span>{counterfactualError}</span>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      {/* TAB CONTENT: Sources List OR Evidence Cards */}
+      <div className="relative z-20 mt-6">
+        {activeFilter === "sources" ? (
+          sources.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-white/10 bg-[#060608]/50 p-8 text-center text-sm text-zinc-500">
+              {status === "streaming"
+                ? "Finding live web sources..."
+                : "No sources collected yet."}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {sources.map((src) => {
+                const stMeta = formatSourceStatusPlain(src.fetch_status);
+                const isOwnCitation = src.origin === "chatbot_citation";
+                return (
+                  <a
+                    key={src.source_id}
+                    href={src.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-start justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#060608] p-4 transition hover:border-white/25"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-xs font-medium text-white">
+                          {src.source_id}
+                        </span>
+                        <span
+                          className={`rounded border px-2 py-0.5 text-[11px] ${stMeta.cls}`}
+                        >
+                          {stMeta.label}
+                        </span>
+                        {isOwnCitation ? (
+                          <span className="rounded border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 text-[11px] text-amber-200">
+                            Chatbot’s Own Citation
+                          </span>
+                        ) : null}
+                      </div>
+                      <div className="mt-1.5 truncate text-sm font-medium text-zinc-200 group-hover:text-white">
+                        {src.title || src.domain}
+                      </div>
+                      <div className="mt-0.5 truncate font-mono text-xs text-zinc-500">
+                        {src.url}
+                      </div>
+                    </div>
+                    <ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0 text-zinc-500 transition group-hover:text-white" />
+                  </a>
+                );
+              })}
+            </div>
+          )
+        ) : displayedExhibits.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-white/10 bg-[#060608]/50 p-10 text-center">
+            <p className="text-sm text-zinc-300">
+              {status === "streaming"
+                ? "Fact-checking quotes submitted by both AI lawyers..."
+                : activeFilter === "perjury"
+                ? "No fake or cropped quotes caught in this trial."
+                : "No evidence items in this filter."}
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-            {exhibits.map((ex) => {
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {displayedExhibits.map((ex) => {
               const tier = ex.bailiff?.tier || "ADMITTED";
-              const visuals = getTierVisuals(tier);
-              const TierIcon = visuals.Icon;
-              const isProsecution = ex.side === "prosecution";
-              const isAmputation = tier === "PERJURY_CONTEXT_AMPUTATION";
-              const isHighlighted =
-                hoveredExhibitId === ex.exhibit_id ||
-                hoveredSourceId === ex.source_id;
-              const badgeFromPhase6 = exhibitBadges?.[ex.exhibit_id];
               const fuzzyScore = Number(ex.bailiff?.fuzzy_match_score ?? 0);
+              const meta = getPlainBailiffMeta(tier, fuzzyScore);
+              const isProsecution = ex.side === "prosecution";
+              const isReinstatable = REINSTATABLE_TIERS.has(tier);
+              const isPulled = removedSet.has(ex.exhibit_id);
+              const isReinstated = reinstatedSet.has(ex.exhibit_id);
+              const awardedBadge = exhibitBadges?.[ex.exhibit_id];
+
+              let cardBorder = meta.cardBorderCls;
+              let cardSurface = "bg-[#060608]";
+              if (isPulled) {
+                cardBorder = "border-dashed border-white/15 opacity-55";
+              } else if (isReinstated) {
+                cardBorder = "border-amber-400/55";
+                cardSurface = "bg-amber-950/10";
+              }
 
               return (
                 <article
                   key={ex.exhibit_id}
                   onMouseEnter={() => onHoverExhibit?.(ex.exhibit_id)}
                   onMouseLeave={() => onHoverExhibit?.(null)}
-                  className={`animate-exhibit-enter relative flex flex-col justify-between rounded-xl border p-4 transition ${
-                    visuals.borderCls
-                  } ${visuals.bgCls} ${
-                    isHighlighted
-                      ? "ring-1 ring-amber-400/60 shadow-lg"
-                      : "hover:border-slate-600"
-                  }`}
+                  className={`animate-exhibit-enter relative flex flex-col justify-between rounded-2xl border p-5 transition hover:border-white/25 ${cardBorder} ${cardSurface}`}
                 >
-                  {/* Top SVG Thread Anchor Pin */}
-                  <div
-                    ref={(el) => {
-                      if (el) exhibitPinRefs.current[ex.exhibit_id] = el;
-                    }}
-                    className={`pointer-events-none absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-court-panel ring-2 ${visuals.pinCls}`}
-                  />
+                  {/* Anchor pin when Show Source Map is active */}
+                  {showSourceMap ? (
+                    <div
+                      ref={(el) => {
+                        if (el) exhibitPinRefs.current[ex.exhibit_id] = el;
+                      }}
+                      className="pointer-events-none absolute -top-1.5 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full border border-[#0d0e12] bg-white/70"
+                    />
+                  ) : null}
 
                   <div>
-                    {/* Card Top Metadata Row */}
+                    {/* Plain-English Status Badge + Match Score */}
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="font-mono text-xs font-bold text-slate-100">
-                          {ex.exhibit_id}
-                        </span>
-                        <span
-                          className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase ${
-                            isProsecution
-                              ? "bg-red-500/15 text-red-300"
-                              : "bg-emerald-500/15 text-emerald-300"
-                          }`}
-                        >
-                          {isProsecution ? "Prosecution" : "Defence"}
-                        </span>
-                        <span className="rounded bg-slate-800/90 px-1.5 py-0.5 font-mono text-[10px] uppercase text-slate-400">
-                          {ex.round === "cross_exam" ? "Cross-Exam" : "Opening"}
-                        </span>
-                        <span className="rounded bg-court-elevated px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-300 ring-1 ring-court-border">
-                          {ex.source_id}
-                        </span>
-                      </div>
-
-                      {tier !== "INADMISSIBLE_UNREACHABLE" ? (
-                        <span
-                          className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
-                            fuzzyScore >= 82
-                              ? "bg-slate-800 text-emerald-300"
-                              : "bg-red-500/20 text-red-300"
-                          }`}
-                          title="RapidFuzz verbatim partial_ratio match score"
-                        >
-                          Match {fuzzyScore.toFixed(1)}%
-                        </span>
-                      ) : null}
-                    </div>
-
-                    {/* Bailiff Verdict Stamp Row */}
-                    <div className="mt-2.5 flex flex-wrap items-center gap-2">
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${visuals.badgeCls}`}
+                        className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium ${meta.pillCls}`}
                       >
-                        <TierIcon className="h-3 w-3" />
-                        {visuals.badgeText}
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${meta.dotCls}`}
+                        />
+                        {meta.label}
                       </span>
 
-                      {badgeFromPhase6 ? (
-                        <span className="rounded bg-amber-500/20 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-amber-200 ring-1 ring-amber-400/40">
-                          {badgeFromPhase6}
-                        </span>
-                      ) : null}
+                      <span className="font-mono text-[11px] text-zinc-500">
+                        {ex.exhibit_id} · {ex.source_id}
+                      </span>
                     </div>
 
-                    {/* Counsel Argument */}
-                    <p className="mt-2.5 text-xs font-medium leading-relaxed text-slate-100">
+                    {/* Plain Side + Match Subtitle */}
+                    <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+                      <span className="inline-flex items-center gap-1.5 font-medium text-zinc-300">
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            isProsecution ? "bg-red-500" : "bg-emerald-500"
+                          }`}
+                        />
+                        {isProsecution
+                          ? "Prosecution (arguing false)"
+                          : "Defence (arguing true)"}
+                      </span>
+                      <span className="text-zinc-600">·</span>
+                      <span>{meta.matchText}</span>
+                    </div>
+
+                    {/* Simulation State Pills */}
+                    {isPulled ? (
+                      <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-md border border-amber-500/35 bg-amber-500/10 px-2.5 py-1 text-xs text-amber-200">
+                        <MinusCircle className="h-3.5 w-3.5" />
+                        Removed for What-If Re-Vote
+                      </div>
+                    ) : null}
+                    {isReinstated ? (
+                      <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-md border border-amber-400/50 bg-amber-500/20 px-2.5 py-1 text-xs text-amber-100">
+                        <Sparkles className="h-3.5 w-3.5" />
+                        Simulated: Letting This Lie Slide
+                      </div>
+                    ) : null}
+
+                    {/* Discovered Plain-English Keystone / Verdict-Saving Badges */}
+                    {awardedBadge === "KEYSTONE_EVIDENCE" ? (
+                      <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-amber-400/45 bg-amber-500/10 px-3 py-2 text-xs">
+                        <span className="inline-flex items-center gap-1.5 font-medium text-amber-200">
+                          <KeyRound className="h-3.5 w-3.5 text-amber-300" />
+                          Keystone Proof
+                        </span>
+                        <span className="text-amber-200/80">
+                          Removing this flipped the verdict
+                        </span>
+                      </div>
+                    ) : awardedBadge === "VERDICT_SAVING_OBJECTION" ? (
+                      <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-emerald-400/45 bg-emerald-500/10 px-3 py-2 text-xs">
+                        <span className="inline-flex items-center gap-1.5 font-medium text-emerald-200">
+                          <ShieldCheck className="h-3.5 w-3.5 text-emerald-300" />
+                          Verdict-Saving Catch
+                        </span>
+                        <span className="text-emerald-200/80">
+                          Catching this lie saved the verdict
+                        </span>
+                      </div>
+                    ) : null}
+
+                    {/* Lawyer Claim */}
+                    <p className="mt-3.5 text-sm leading-relaxed text-white">
                       {ex.argument}
                     </p>
 
-                    {/* Verbatim Quote Block */}
+                    {/* Submitted Quote */}
                     <blockquote
-                      className={`mt-2.5 rounded-lg border px-3 py-2 font-mono text-[11px] leading-relaxed ${
-                        ex.is_struck
-                          ? "border-red-500/25 bg-red-950/20 text-slate-400 line-through decoration-red-500/60"
-                          : "border-court-border bg-court-panel/80 text-slate-300"
+                      className={`mt-3 rounded-xl border px-3.5 py-2.5 font-mono text-xs leading-relaxed ${
+                        isReinstated
+                          ? "border-amber-400/35 bg-amber-950/20 text-amber-100"
+                          : ex.is_struck
+                          ? "border-red-500/20 bg-red-950/15 text-zinc-500 line-through decoration-red-500/60"
+                          : "border-white/[0.07] bg-[#0d0e12] text-zinc-300"
                       }`}
                     >
-                      “{ex.quote}”
+                      &ldquo;{ex.quote}&rdquo;
                     </blockquote>
 
-                    {/* Bailiff Rationale */}
+                    {/* Plain Explanation from Bailiff */}
                     {ex.bailiff?.rationale ? (
                       <p
-                        className={`mt-2.5 text-[11px] leading-relaxed ${
-                          tier === "ADMITTED"
-                            ? "text-slate-400"
-                            : tier === "PERJURY_OVERREACH"
-                            ? "text-amber-200/90"
-                            : tier === "INADMISSIBLE_UNREACHABLE"
-                            ? "text-slate-400"
-                            : "text-red-200/90"
+                        className={`mt-3 text-xs leading-relaxed ${
+                          meta.isPerjury ? "text-zinc-300" : "text-zinc-500"
                         }`}
                       >
-                        <span className="font-mono font-semibold uppercase">
-                          Bailiff:{" "}
-                        </span>
                         {ex.bailiff.rationale}
                       </p>
                     ) : null}
                   </div>
 
-                  {/* Card Footer: Context Diff CTA + Forensics Drawer Link + Phase 6 Slot */}
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-court-border/70 pt-2.5">
-                    {isAmputation ? (
-                      <button
-                        type="button"
-                        onClick={() => onInspectExhibit?.(ex)}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-red-500/60 bg-red-500/20 px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wide text-red-100 shadow-crimson-glow transition hover:bg-red-500/30"
-                      >
-                        <ScanSearch className="h-3.5 w-3.5" />
-                        Inspect ±500-Char Context Diff
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => onInspectExhibit?.(ex)}
-                        className="inline-flex items-center gap-1 font-mono text-[11px] text-slate-400 transition hover:text-amber-300"
-                      >
-                        <ScanSearch className="h-3.5 w-3.5" />
-                        Bailiff Forensics
-                      </button>
-                    )}
+                  {/* Card Actions Footer */}
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-3.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {meta.isContextCut ? (
+                        <button
+                          type="button"
+                          onClick={() => onInspectExhibit?.(ex)}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/45 bg-red-500/15 px-3 py-1.5 text-xs font-medium text-red-100 transition hover:bg-red-500/25"
+                        >
+                          <ScanSearch className="h-3.5 w-3.5" />
+                          See Cropped Context
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => onInspectExhibit?.(ex)}
+                          className="inline-flex items-center gap-1 text-xs text-zinc-400 transition hover:text-white"
+                        >
+                          <ScanSearch className="h-3.5 w-3.5" />
+                          Inspect Check
+                        </button>
+                      )}
 
-                    <div className="flex items-center gap-2">
-                      {renderExhibitActions ? renderExhibitActions(ex) : null}
+                      {canInteractCounterfactual && isReinstatable ? (
+                        <button
+                          type="button"
+                          disabled={isReVoting}
+                          onClick={() =>
+                            onToggleReinstateExhibit?.(ex.exhibit_id)
+                          }
+                          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition disabled:opacity-50 ${
+                            isReinstated
+                              ? "border-amber-400/60 bg-amber-500/20 text-amber-100 hover:bg-amber-500/30"
+                              : "border-white/12 bg-white/[0.04] text-zinc-200 hover:border-white/30 hover:text-white"
+                          }`}
+                        >
+                          <Sparkles className="h-3.5 w-3.5" />
+                          {isReinstated
+                            ? "Strike Lie Again"
+                            : "What If This Lie Passed?"}
+                        </button>
+                      ) : null}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      {canInteractCounterfactual && ex.is_admitted ? (
+                        <button
+                          type="button"
+                          disabled={isReVoting}
+                          onClick={() => onTogglePullExhibit?.(ex.exhibit_id)}
+                          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition disabled:opacity-50 ${
+                            isPulled
+                              ? "border-white bg-white text-[#060608] hover:bg-zinc-200"
+                              : "border-white/12 bg-white/[0.04] text-zinc-200 hover:border-white/30 hover:text-white"
+                          }`}
+                        >
+                          {isPulled ? (
+                            <>
+                              <RotateCcw className="h-3 w-3" />
+                              Restore Proof
+                            </>
+                          ) : (
+                            <>
+                              <MinusCircle className="h-3 w-3" />
+                              Remove &amp; Re-Vote
+                            </>
+                          )}
+                        </button>
+                      ) : null}
+
                       {ex.source_url ? (
                         <a
                           href={ex.source_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-mono text-[10px] text-slate-500 transition hover:text-slate-200"
+                          className="inline-flex items-center gap-0.5 text-xs text-zinc-500 transition hover:text-white"
                           title={ex.source_title || ex.source_url}
                         >
                           Source
-                          <ExternalLink className="h-2.5 w-2.5" />
+                          <ArrowUpRight className="h-3.5 w-3.5" />
                         </a>
                       ) : null}
                     </div>
@@ -535,6 +699,86 @@ export default function EvidenceBoard({
           </div>
         )}
       </div>
+
+      {/* Bottom Automatic Fragility Stress Test Action */}
+      {canInteractCounterfactual && exhibits.length > 0 ? (
+        <div className="relative z-20 mt-6 border-t border-white/[0.07] pt-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-white/[0.08] bg-[#060608] p-5">
+            <div>
+              <h3 className="text-sm font-medium text-white">
+                Automatic Fragility Stress Test
+              </h3>
+              <p className="mt-0.5 text-xs text-zinc-400">
+                Tests removing each verified quote one by one (and letting
+                caught lies pass) to see if the verdict holds or collapses.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={onRunStressTest}
+              disabled={isStressTesting || isReVoting}
+              className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-medium text-[#060608] transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:bg-white/15 disabled:text-zinc-500"
+            >
+              {isStressTesting ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  Testing verdict fragility...
+                </>
+              ) : stressTestResult ? (
+                "Re-Run Automatic Fragility Stress Test"
+              ) : (
+                "Run Automatic Fragility Stress Test"
+              )}
+            </button>
+          </div>
+
+          {stressTestResult ? (
+            <div
+              className={`mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3.5 ${
+                isFragile
+                  ? "border-amber-500/40 bg-amber-500/[0.06]"
+                  : "border-emerald-500/35 bg-emerald-500/[0.05]"
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                {isFragile ? (
+                  <ShieldAlert className="h-5 w-5 shrink-0 text-amber-400" />
+                ) : (
+                  <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-400" />
+                )}
+                <div>
+                  <div
+                    className={`text-xs font-semibold uppercase tracking-wider ${
+                      isFragile ? "text-amber-200" : "text-emerald-300"
+                    }`}
+                  >
+                    {isFragile
+                      ? "FRAGILE — DEPENDS ON 1 SOURCE"
+                      : "ROBUST VERDICT"}
+                  </div>
+                  <p className="mt-0.5 text-xs text-zinc-300">
+                    {isFragile
+                      ? `Removing ${stressTestResult.keystone_exhibit_ids.join(
+                          ", "
+                        )} flips the jury's verdict.`
+                      : "The verdict held steady across every single-proof removal test."}
+                    {stressTestResult.verdict_saving_objection_ids?.length > 0
+                      ? ` Catching ${stressTestResult.verdict_saving_objection_ids.join(
+                          ", "
+                        )} saved the jury from a false verdict.`
+                      : ""}
+                  </p>
+                </div>
+              </div>
+
+              <span className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] text-zinc-300">
+                {stressTestResult.results?.length || 0} What-Ifs Tested
+              </span>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
     </section>
   );
 }

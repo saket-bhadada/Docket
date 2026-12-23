@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -105,8 +106,113 @@ def _verdict_text(value: Any) -> str:
     return str(value.value if hasattr(value, "value") else value)
 
 
-async def record_live_case(meta: CachedCaseMeta, output_dir: Path) -> Path:
-    """Execute a live TrialRunner stream and persist the captured CachedCaseFile JSON."""
+def _atomic_write_json(target_path: Path, payload: Any) -> None:
+    """Atomically write JSON via a sibling ``*.tmp`` file + ``os.replace``."""
+    target_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = target_path.with_name(f"{target_path.name}.{os.getpid()}.tmp")
+    serialized = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
+    try:
+        tmp_path.write_text(serialized, encoding="utf-8")
+        os.replace(tmp_path, target_path)
+    except Exception:
+        if tmp_path.exists():
+            tmp_path.unlink(missing_ok=True)
+        raise
+
+
+def validate_captured_case(case_file: CachedCaseFile) -> dict[str, Any]:
+    """Validate a captured CachedCaseFile before overwriting any existing cache file.
+
+    Enforces:
+    - ``trial_started`` present
+    - ``discovery_ready`` present with >= 2 ``ok`` sources
+    - >= 2 verified exhibits
+    - 3 ``juror_voted`` events
+    - ``verdict_reached`` present
+
+    Returns a summary row dict for console reporting.
+    """
+    events = case_file.events or []
+    by_name: dict[str, list[dict[str, Any]]] = {}
+    for evt in events:
+        name = str(evt.get("event", ""))
+        by_name.setdefault(name, []).append(evt)
+
+    if not by_name.get("trial_started"):
+        raise ValueError(f"{case_file.meta.case_id}: missing 'trial_started' event")
+
+    disc_events = by_name.get("discovery_ready", [])
+    if not disc_events:
+        raise ValueError(f"{case_file.meta.case_id}: missing 'discovery_ready' event")
+
+    disc_sources = disc_events[-1].get("data", {}).get("sources", [])
+    ok_sources = [
+        s for s in disc_sources if isinstance(s, dict) and s.get("fetch_status") == "ok"
+    ]
+    if len(ok_sources) < 2:
+        raise ValueError(
+            f"{case_file.meta.case_id}: expected >= 2 'ok' sources in discovery_ready, got {len(ok_sources)}"
+        )
+
+    stored = StoredTrial.model_validate(case_file.stored_trial)
+    if len(stored.exhibits) < 2:
+        raise ValueError(
+            f"{case_file.meta.case_id}: expected >= 2 verified exhibits, got {len(stored.exhibits)}"
+        )
+
+    juror_events = by_name.get("juror_voted", [])
+    if len(juror_events) != 3:
+        raise ValueError(
+            f"{case_file.meta.case_id}: expected 3 'juror_voted' events, got {len(juror_events)}"
+        )
+
+    verdict_events = by_name.get("verdict_reached", [])
+    if not verdict_events or stored.ruling is None:
+        raise ValueError(f"{case_file.meta.case_id}: missing 'verdict_reached' event or ruling")
+
+    duration_ms = verdict_events[-1].get("data", {}).get("total_duration_ms", 0) or 0
+    perjury_tiers = {
+        BailiffStatus.PERJURY_FABRICATED,
+        BailiffStatus.PERJURY_CONTEXT_AMPUTATION,
+        BailiffStatus.PERJURY_OVERREACH,
+    }
+    perjury_strikes = sum(1 for ex in stored.exhibits if ex.bailiff.tier in perjury_tiers)
+    context_diffs = sum(1 for ex in stored.exhibits if ex.bailiff.context_diff is not None)
+
+    return {
+        "case_id": case_file.meta.case_id,
+        "verdict": _verdict_text(stored.ruling.final_verdict),
+        "consensus": _verdict_text(stored.ruling.consensus),
+        "exhibits": len(stored.exhibits),
+        "perjury_strikes": perjury_strikes,
+        "context_diffs": context_diffs,
+        "duration_s": round(float(duration_ms) / 1000.0, 2),
+    }
+
+
+def _print_case_summary_table(rows: list[dict[str, Any]]) -> None:
+    if not rows:
+        return
+    header = (
+        f"{'case_id':<24} | {'verdict':<12} | {'consensus':<10} | "
+        f"{'exhibits':>8} | {'perjury_strikes':>15} | {'context_diffs':>13} | {'duration_s':>10}"
+    )
+    divider = "-" * len(header)
+    print(f"\n{divider}\n{header}\n{divider}")
+    for r in rows:
+        print(
+            f"{r['case_id']:<24} | {r['verdict']:<12} | {r['consensus']:<10} | "
+            f"{r['exhibits']:>8} | {r['perjury_strikes']:>15} | {r['context_diffs']:>13} | "
+            f"{r['duration_s']:>9.2f}s"
+        )
+    print(divider)
+
+
+async def record_live_case(
+    meta: CachedCaseMeta,
+    output_dir: Path,
+) -> tuple[Path, dict[str, Any]]:
+    """Execute a live TrialRunner stream, validate it, and atomically persist CachedCaseFile JSON."""
     settings = Settings()
     store = TrialStore()
     async with LLMClient(settings=settings) as llm, DiscoveryService(settings=settings) as discovery:
@@ -149,11 +255,12 @@ async def record_live_case(meta: CachedCaseMeta, output_dir: Path) -> Path:
             stored_trial=stored.model_dump(mode="json"),
             events=captured_events,
         )
-        output_dir.mkdir(parents=True, exist_ok=True)
+        summary_row = validate_captured_case(case_file)
+
         out_path = output_dir / f"{meta.case_id}.json"
-        out_path.write_text(json.dumps(case_file.model_dump(mode="json"), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        _atomic_write_json(out_path, case_file.model_dump(mode="json"))
         print(f"[SAVED] {out_path} ({len(captured_events)} events, verdict={updated_meta.verdict_preview})")
-        return out_path
+        return out_path, summary_row
 
 
 # ---------------------------------------------------------------------------
@@ -922,14 +1029,14 @@ def build_offline_seed_cases() -> list[CachedCaseFile]:
 def write_offline_seed_cases(output_dir: Path = DEFAULT_OUTPUT_DIR) -> list[Path]:
     output_dir.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
+    summary_rows: list[dict[str, Any]] = []
     for case_file in build_offline_seed_cases():
+        summary_rows.append(validate_captured_case(case_file))
         out_path = output_dir / f"{case_file.meta.case_id}.json"
-        out_path.write_text(
-            json.dumps(case_file.model_dump(mode="json"), indent=2, ensure_ascii=False) + "\n",
-            encoding="utf-8",
-        )
+        _atomic_write_json(out_path, case_file.model_dump(mode="json"))
         written.append(out_path)
         print(f"[SEEDED] {out_path} ({len(case_file.events)} events, verdict={case_file.meta.verdict_preview})")
+    _print_case_summary_table(summary_rows)
     return written
 
 
@@ -944,10 +1051,14 @@ async def _async_main(args: argparse.Namespace) -> None:
         valid = ", ".join(c.case_id for c in DEMO_CASES)
         raise SystemExit(f"Unknown --case {args.case!r}. Expected one of: {valid}")
 
+    summary_rows: list[dict[str, Any]] = []
     for idx, meta in enumerate(selected):
         if idx > 0 and args.delay > 0:
             await asyncio.sleep(args.delay)
-        await record_live_case(meta, output_dir)
+        _, row = await record_live_case(meta, output_dir)
+        summary_rows.append(row)
+
+    _print_case_summary_table(summary_rows)
 
 
 def main() -> None:

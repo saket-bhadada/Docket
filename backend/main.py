@@ -89,7 +89,16 @@ from backend.services.llm_client import LLMAllFallbacksFailedError, LLMClient
 from backend.services.trial_runner import TrialRunner
 from backend.store.memory import StoredTrial, TrialStore
 
-RoleName = Literal["lawyer", "bailiff", "juror_1", "juror_2", "juror_3", "baseline"]
+RoleName = Literal[
+    "lawyer",
+    "prosecution_lawyer",
+    "defence_lawyer",
+    "bailiff",
+    "juror_1",
+    "juror_2",
+    "juror_3",
+    "baseline",
+]
 
 SSE_STREAM_HEADERS: dict[str, str] = {
     "Cache-Control": "no-cache",
@@ -179,13 +188,14 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-_allowed_origins = [o.strip() for o in _boot_settings.allowed_origins.split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=_allowed_origins,
+    allow_origins=_boot_settings.allowed_origins_list,
+    allow_origin_regex=_boot_settings.effective_origin_regex,
     allow_credentials=True,
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
+    expose_headers=["X-Accel-Buffering"],
 )
 
 

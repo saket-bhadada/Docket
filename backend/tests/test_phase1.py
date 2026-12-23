@@ -187,7 +187,19 @@ def test_models_contract_and_sse_wire() -> None:
 
 
 def test_role_models_roster() -> None:
-    assert set(ROLE_MODELS) == {"lawyer", "bailiff", "juror_1", "juror_2", "juror_3", "baseline"}
+    assert set(ROLE_MODELS) == {
+        "lawyer",
+        "prosecution_lawyer",
+        "defence_lawyer",
+        "bailiff",
+        "juror_1",
+        "juror_2",
+        "juror_3",
+        "baseline",
+    }
+    assert ROLE_MODELS["prosecution_lawyer"][0].model_id == "openai/gpt-oss-120b"
+    assert ROLE_MODELS["defence_lawyer"][0].model_id == "qwen/qwen3.8-27b"
+    assert LAWYER_PROMPT_CHARS_PER_SOURCE == 1300
     all_ids = {spec.model_id for chain in ROLE_MODELS.values() for spec in chain}
     assert "llama-3.1-8b-instant" not in all_ids and "llama-3.3-70b-versatile" not in all_ids
     assert ROLE_MODELS["juror_3"][0] == ModelSpec("openrouter", "google/gemma-4-26b-a4b-it:free", "Google Gemma", False)

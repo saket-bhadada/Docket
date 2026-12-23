@@ -13,6 +13,17 @@ import { fileURLToPath } from "node:url";
 
 import { parseSSEChunk } from "../src/api/client.js";
 import { buildDiffSegments } from "../src/utils/diffSegments.js";
+import {
+  INITIAL_TRIAL_STATE,
+  mergeDiscoveredBadges,
+  toggleIdInList,
+  trialReducer,
+} from "../src/hooks/useTrialStream.js";
+import { buildAgentTranscript } from "../src/utils/agentTranscript.js";
+import {
+  getPlainBailiffMeta,
+  getPlainVerdictMeta,
+} from "../src/utils/plainLabels.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -179,4 +190,153 @@ function pass(label) {
   pass("buildDiffSegments verified against live backend case_1 and case_3 ContextDiff records");
 }
 
-console.log("\nALL PHASE 5 VERIFICATION CHECKS PASSED.");
+// ---------------------------------------------------------------------------
+// 4. Phase 6 Counterfactual Reducer, Badge Accumulation & Reset Logic
+// ---------------------------------------------------------------------------
+{
+  assert.deepEqual(toggleIdInList(["P-1", "D-1"], "P-1"), ["D-1"]);
+  assert.deepEqual(toggleIdInList(["D-1"], "P-2"), ["D-1", "P-2"]);
+
+  // Simulate verdict_reached locking originalRuling & originalMeterScore
+  const originalRuling = {
+    consensus: "UNANIMOUS",
+    final_verdict: "REFUTED",
+    avg_confidence: 0.86,
+    final_meter_score: 12.5,
+    votes: [
+      { juror_id: "juror_1", verdict: "REFUTED", confidence: 0.9, one_line_reasoning: "Refuted." },
+      { juror_id: "juror_2", verdict: "REFUTED", confidence: 0.85, one_line_reasoning: "Refuted." },
+      { juror_id: "juror_3", verdict: "REFUTED", confidence: 0.83, one_line_reasoning: "Refuted." },
+    ],
+  };
+
+  let st = trialReducer(INITIAL_TRIAL_STATE, {
+    type: "SSE_EVENT",
+    payload: {
+      event: "verdict_reached",
+      trial_id: "tr_phase6",
+      data: {
+        ruling: originalRuling,
+        credibility: { prosecution: 100, defence: 75, prosecution_strikes: 0, defence_strikes: 1 },
+        total_duration_ms: 19400,
+      },
+    },
+  });
+
+  assert.equal(st.status, "complete");
+  assert.equal(st.originalMeterScore, 12.5);
+  assert.equal(st.originalRuling.final_verdict, "REFUTED");
+
+  // Simulate pulling P-1 flipping verdict REFUTED -> SUPPORTED and awarding KEYSTONE_EVIDENCE
+  st = trialReducer(st, {
+    type: "REVOTE_START",
+    payload: { removedExhibitIds: ["P-1"], reinstatedExhibitIds: [] },
+  });
+  assert.equal(st.isReVoting, true);
+
+  st = trialReducer(st, {
+    type: "REVOTE_SUCCESS",
+    payload: {
+      trial_id: "tr_phase6",
+      original_verdict: "REFUTED",
+      verdict_flipped: true,
+      meter_shift: 75.5,
+      badges_awarded: { "P-1": "KEYSTONE_EVIDENCE" },
+      new_ruling: {
+        consensus: "SPLIT",
+        final_verdict: "SUPPORTED",
+        avg_confidence: 0.76,
+        final_meter_score: 88.0,
+        votes: [
+          { juror_id: "juror_1", verdict: "SUPPORTED", confidence: 0.8, one_line_reasoning: "Supported." },
+        ],
+      },
+    },
+  });
+
+  assert.equal(st.isReVoting, false);
+  assert.equal(st.ruling.final_verdict, "SUPPORTED");
+  assert.equal(st.meterScore, 88.0);
+  assert.equal(st.originalMeterScore, 12.5);
+  assert.deepEqual(st.exhibitBadges, { "P-1": "KEYSTONE_EVIDENCE" });
+
+  // Stress test merges VERDICT_SAVING_OBJECTION without losing P-1 KEYSTONE_EVIDENCE
+  st = trialReducer(st, {
+    type: "STRESS_TEST_SUCCESS",
+    payload: {
+      trial_id: "tr_phase6",
+      classification: "FRAGILE — Single Point of Failure",
+      keystone_exhibit_ids: ["P-1"],
+      verdict_saving_objection_ids: ["D-2"],
+      results: [],
+    },
+  });
+  assert.deepEqual(st.exhibitBadges, {
+    "P-1": "KEYSTONE_EVIDENCE",
+    "D-2": "VERDICT_SAVING_OBJECTION",
+  });
+
+  // Resetting counterfactuals snaps ruling & meter back to original while preserving discovered badges
+  st = trialReducer(st, { type: "RESET_COUNTERFACTUALS" });
+  assert.equal(st.ruling.final_verdict, "REFUTED");
+  assert.equal(st.meterScore, 12.5);
+  assert.equal(st.reVoteResult, null);
+  assert.deepEqual(st.removedExhibitIds, []);
+  assert.deepEqual(st.exhibitBadges, {
+    "P-1": "KEYSTONE_EVIDENCE",
+    "D-2": "VERDICT_SAVING_OBJECTION",
+  });
+
+  assert.deepEqual(
+    mergeDiscoveredBadges(
+      { "P-1": "KEYSTONE_EVIDENCE" },
+      { reVoteResponse: { badges_awarded: { "D-3": "VERDICT_SAVING_OBJECTION" } } }
+    ),
+    { "P-1": "KEYSTONE_EVIDENCE", "D-3": "VERDICT_SAVING_OBJECTION" }
+  );
+
+  pass("Phase 6 counterfactual reducer, meter lock snapshot, badge accumulation & reset verified");
+}
+
+// ---------------------------------------------------------------------------
+// 5. Agent Room Transcript Synthesizer & Plain-English Labels against Cached Cases
+// ---------------------------------------------------------------------------
+{
+  const cacheDir = path.resolve(__dirname, "../../backend/data/cached_cases");
+  for (const filename of [
+    "case_1_coffee_context.json",
+    "case_2_great_wall.json",
+    "case_3_chatbot_audit.json",
+  ]) {
+    const raw = JSON.parse(fs.readFileSync(path.join(cacheDir, filename), "utf-8"));
+    let st = { ...INITIAL_TRIAL_STATE };
+    for (const evt of raw.events) {
+      st = trialReducer(st, { type: "SSE_EVENT", payload: evt });
+    }
+    const { entries, counts } = buildAgentTranscript(st);
+    assert.ok(counts.discovery === 1, `${filename}: Discovery Agent card synthesized`);
+    assert.ok(counts.prosecution >= 1, `${filename}: Prosecution AI cards synthesized`);
+    assert.ok(counts.defence >= 1, `${filename}: Defence AI cards synthesized`);
+    assert.equal(counts.bailiff, st.exhibits.length, `${filename}: 1 Bailiff reply per exhibit`);
+    assert.equal(counts.jury, 3, `${filename}: 3 Blind Juror cards synthesized`);
+    assert.equal(counts.all, entries.length);
+
+    const vMeta = getPlainVerdictMeta(st.ruling);
+    assert.ok(
+      ["SUPPORTED BY EVIDENCE", "REFUTED BY EVIDENCE", "HUNG JURY — MODELS DISAGREE"].includes(
+        vMeta.headline
+      )
+    );
+  }
+  assert.equal(
+    getPlainBailiffMeta("PERJURY_CONTEXT_AMPUTATION", 94).label,
+    "Caught: Missing Context (-20%)"
+  );
+  assert.equal(
+    getPlainBailiffMeta("PERJURY_FABRICATED", 18).label,
+    "Caught: Fake Quote (-25%)"
+  );
+  pass("Agent Room transcript synthesizer & plain-English labels verified across all 3 cached cases");
+}
+
+console.log("\nALL PHASE 5 & PHASE 6 VERIFICATION CHECKS PASSED.");
