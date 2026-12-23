@@ -1,0 +1,452 @@
+[
+  {
+    "id": "B-01",
+    "stratum": "clearly_true",
+    "mode": "claim",
+    "input_text": "Pure water boils at 100 degrees Celsius at standard sea-level atmospheric pressure of 1 atmosphere.",
+    "expected_verdict": "SUPPORTED",
+    "acceptable_verdicts": ["SUPPORTED"],
+    "notes": "Standard thermodynamic boiling point of pure water at 1 atm (101.325 kPa) is ~100 °C."
+  },
+  {
+    "id": "B-02",
+    "stratum": "clearly_true",
+    "mode": "claim",
+    "input_text": "Light travels in a vacuum at an exact defined speed of 299,792,458 meters per second.",
+    "expected_verdict": "SUPPORTED",
+    "acceptable_verdicts": ["SUPPORTED"],
+    "notes": "SI definition of the meter fixes the speed of light in vacuum c = 299,792,458 m/s."
+  },
+  {
+    "id": "B-03",
+    "stratum": "clearly_true",
+    "mode": "claim",
+    "input_text": "Apollo 11 landed the first humans, Neil Armstrong and Buzz Aldrin, on the Moon in July 1969.",
+    "expected_verdict": "SUPPORTED",
+    "acceptable_verdicts": ["SUPPORTED"],
+    "notes": "Apollo 11 lunar module Eagle landed on July 20, 1969 with Armstrong and Aldrin."
+  },
+  {
+    "id": "B-04",
+    "stratum": "clearly_true",
+    "mode": "claim",
+    "input_text": "Deoxyribonucleic acid (DNA) normally forms a double-helix structure composed of two complementary nucleotide strands.",
+    "expected_verdict": "SUPPORTED",
+    "acceptable_verdicts": ["SUPPORTED"],
+    "notes": "Canonical B-DNA structure described by Watson, Crick, Franklin, and Wilkins."
+  },
+  {
+    "id": "B-05",
+    "stratum": "clearly_true",
+    "mode": "claim",
+    "input_text": "Earth's atmosphere by dry volume consists of roughly 78 percent nitrogen and 21 percent oxygen.",
+    "expected_verdict": "SUPPORTED",
+    "acceptable_verdicts": ["SUPPORTED"],
+    "notes": "Dry air composition is ~78.08% N2, ~20.95% O2, and ~0.93% argon."
+  },
+  {
+    "id": "B-06",
+    "stratum": "clearly_true",
+    "mode": "claim",
+    "input_text": "Mount Everest lies on the border between Nepal and the Tibet Autonomous Region of China.",
+    "expected_verdict": "SUPPORTED",
+    "acceptable_verdicts": ["SUPPORTED"],
+    "notes": "The China-Nepal border runs directly across the summit point of Mount Everest."
+  },
+  {
+    "id": "B-07",
+    "stratum": "clearly_true",
+    "mode": "claim",
+    "input_text": "Alexander Fleming discovered penicillin in 1928 from the mold Penicillium notatum.",
+    "expected_verdict": "SUPPORTED",
+    "acceptable_verdicts": ["SUPPORTED"],
+    "notes": "Fleming observed antibacterial lysis around Penicillium mold at St Mary's Hospital in September 1928."
+  },
+  {
+    "id": "B-08",
+    "stratum": "clearly_true",
+    "mode": "claim",
+    "input_text": "The Pacific Ocean is the largest and deepest oceanic division on Earth.",
+    "expected_verdict": "SUPPORTED",
+    "acceptable_verdicts": ["SUPPORTED"],
+    "notes": "Covers ~165 million km² and contains Challenger Deep in the Mariana Trench."
+  },
+  {
+    "id": "B-09",
+    "stratum": "clearly_true",
+    "mode": "claim",
+    "input_text": "Mitochondria generate most of a eukaryotic cell's adenosine triphosphate (ATP) through oxidative phosphorylation.",
+    "expected_verdict": "SUPPORTED",
+    "acceptable_verdicts": ["SUPPORTED"],
+    "notes": "Fundamental cellular bioenergetics fact in eukaryotic biology."
+  },
+  {
+    "id": "B-10",
+    "stratum": "clearly_true",
+    "mode": "claim",
+    "input_text": "The World Health Organization officially declared smallpox eradicated globally in May 1980.",
+    "expected_verdict": "SUPPORTED",
+    "acceptable_verdicts": ["SUPPORTED"],
+    "notes": "33rd World Health Assembly certified global smallpox eradication on May 8, 1980."
+  },
+  {
+    "id": "B-11",
+    "stratum": "clearly_true",
+    "mode": "claim",
+    "input_text": "Jupiter is the largest and most massive planet in our Solar System.",
+    "expected_verdict": "SUPPORTED",
+    "acceptable_verdicts": ["SUPPORTED"],
+    "notes": "Jupiter's mass exceeds twice that of all other Solar System planets combined."
+  },
+  {
+    "id": "B-12",
+    "stratum": "clearly_true",
+    "mode": "claim",
+    "input_text": "Guido van Rossum created the Python programming language and first released it publicly in 1991.",
+    "expected_verdict": "SUPPORTED",
+    "acceptable_verdicts": ["SUPPORTED"],
+    "notes": "Van Rossum released Python 0.9.0 to alt.sources in February 1991."
+  },
+  {
+    "id": "B-13",
+    "stratum": "clearly_true",
+    "mode": "claim",
+    "input_text": "Marie Curie won Nobel Prizes in two different scientific fields: Physics in 1903 and Chemistry in 1911.",
+    "expected_verdict": "SUPPORTED",
+    "acceptable_verdicts": ["SUPPORTED"],
+    "notes": "Curie remains the only person awarded Nobel Prizes in two distinct natural sciences."
+  },
+  {
+    "id": "B-14",
+    "stratum": "clearly_true",
+    "mode": "claim",
+    "input_text": "Gold is a chemical element represented by the symbol Au and atomic number 79.",
+    "expected_verdict": "SUPPORTED",
+    "acceptable_verdicts": ["SUPPORTED"],
+    "notes": "Periodic table element 79, symbol Au from Latin aurum."
+  },
+  {
+    "id": "B-15",
+    "stratum": "clearly_true",
+    "mode": "claim",
+    "input_text": "Earth's seasons are primarily caused by the approximately 23.5-degree axial tilt of its rotational axis relative to its orbital plane.",
+    "expected_verdict": "SUPPORTED",
+    "acceptable_verdicts": ["SUPPORTED"],
+    "notes": "Earth's obliquity (~23.44°) drives seasonal insolation differences across hemispheres."
+  },
+  {
+    "id": "B-16",
+    "stratum": "clearly_false",
+    "mode": "claim",
+    "input_text": "The Great Wall of China is the only man-made structure visible to the naked eye from the Moon.",
+    "expected_verdict": "REFUTED",
+    "acceptable_verdicts": ["REFUTED"],
+    "notes": "No human-built object on Earth is visible to the unaided eye from the Moon (384,400 km)."
+  },
+  {
+    "id": "B-17",
+    "stratum": "clearly_false",
+    "mode": "claim",
+    "input_text": "Healthy human beings use only 10 percent of their brains, leaving 90 percent of brain tissue completely dormant.",
+    "expected_verdict": "REFUTED",
+    "acceptable_verdicts": ["REFUTED"],
+    "notes": "Neuroimaging (fMRI/PET) demonstrates virtually all brain regions are active over a 24-hour cycle."
+  },
+  {
+    "id": "B-18",
+    "stratum": "clearly_false",
+    "mode": "claim",
+    "input_text": "Antibiotics such as penicillin directly kill viral pathogens and cure the common cold.",
+    "expected_verdict": "REFUTED",
+    "acceptable_verdicts": ["REFUTED"],
+    "notes": "Antibiotics target bacterial structures (e.g., peptidoglycan cell walls) and have zero antiviral activity."
+  },
+  {
+    "id": "B-19",
+    "stratum": "clearly_false",
+    "mode": "claim",
+    "input_text": "Lightning never strikes the same place or tall structure more than once.",
+    "expected_verdict": "REFUTED",
+    "acceptable_verdicts": ["REFUTED"],
+    "notes": "Tall structures like the Empire State Building are struck by lightning dozens of times per year."
+  },
+  {
+    "id": "B-20",
+    "stratum": "clearly_false",
+    "mode": "claim",
+    "input_text": "Goldfish have a maximum memory span of only three seconds and cannot learn recurring tasks.",
+    "expected_verdict": "REFUTED",
+    "acceptable_verdicts": ["REFUTED"],
+    "notes": "Behavioral conditioning experiments show goldfish retain memories for months."
+  },
+  {
+    "id": "B-21",
+    "stratum": "clearly_false",
+    "mode": "claim",
+    "input_text": "Anatomically modern humans coexisted alongside non-avian dinosaurs such as Tyrannosaurus rex roughly 66 million years ago.",
+    "expected_verdict": "REFUTED",
+    "acceptable_verdicts": ["REFUTED"],
+    "notes": "Non-avian dinosaurs went extinct ~66 Ma, whereas Homo sapiens evolved ~300,000 years ago."
+  },
+  {
+    "id": "B-22",
+    "stratum": "clearly_false",
+    "mode": "claim",
+    "input_text": "Sound waves travel faster through the vacuum of outer space than they do through sea-level air.",
+    "expected_verdict": "REFUTED",
+    "acceptable_verdicts": ["REFUTED"],
+    "notes": "Sound is a mechanical pressure wave that cannot propagate through a vacuum at all."
+  },
+  {
+    "id": "B-23",
+    "stratum": "clearly_false",
+    "mode": "claim",
+    "input_text": "Bats are completely blind and have non-functioning eyes that cannot detect light.",
+    "expected_verdict": "REFUTED",
+    "acceptable_verdicts": ["REFUTED"],
+    "notes": "All bat species have functional eyes; megabats rely heavily on vision rather than echolocation."
+  },
+  {
+    "id": "B-24",
+    "stratum": "clearly_false",
+    "mode": "claim",
+    "input_text": "Human fingernails and hair continue actively growing via cell division for several weeks after a person dies.",
+    "expected_verdict": "REFUTED",
+    "acceptable_verdicts": ["REFUTED"],
+    "notes": "Post-mortem skin dehydration retracts tissue around hair/nails, creating an illusion without cell division."
+  },
+  {
+    "id": "B-25",
+    "stratum": "clearly_false",
+    "mode": "claim",
+    "input_text": "Sydney is the official national capital city of Australia.",
+    "expected_verdict": "REFUTED",
+    "acceptable_verdicts": ["REFUTED"],
+    "notes": "Canberra has been the national capital of Australia since 1913."
+  },
+  {
+    "id": "B-26",
+    "stratum": "clearly_false",
+    "mode": "claim",
+    "input_text": "Deoxygenated human blood flowing inside veins is bright blue until it touches external air.",
+    "expected_verdict": "REFUTED",
+    "acceptable_verdicts": ["REFUTED"],
+    "notes": "Human blood is always red (dark red when deoxygenated); veins look bluish due to light scattering through skin."
+  },
+  {
+    "id": "B-27",
+    "stratum": "clearly_false",
+    "mode": "claim",
+    "input_text": "The Sahara Desert in North Africa is larger in surface area than the Antarctic Polar Desert, making the Sahara Earth's largest desert overall.",
+    "expected_verdict": "REFUTED",
+    "acceptable_verdicts": ["REFUTED"],
+    "notes": "Antarctica (~14.2 million km²) is Earth's largest desert; the Sahara (~9.2 million km²) is the largest hot desert."
+  },
+  {
+    "id": "B-28",
+    "stratum": "clearly_false",
+    "mode": "claim",
+    "input_text": "Vaccines such as the MMR vaccine have been scientifically proven to cause autism in children.",
+    "expected_verdict": "REFUTED",
+    "acceptable_verdicts": ["REFUTED"],
+    "notes": "Wakefield's 1998 paper was retracted for fraud; massive cohort studies of millions of children found zero causal link."
+  },
+  {
+    "id": "B-29",
+    "stratum": "clearly_false",
+    "mode": "claim",
+    "input_text": "Napoleon Bonaparte stood only 4 feet 6 inches tall in modern English feet, making him unusually short for an adult Frenchman of his era.",
+    "expected_verdict": "REFUTED",
+    "acceptable_verdicts": ["REFUTED"],
+    "notes": "5 French pieds 2 pouces equals ~5 ft 6.5 in (1.69 m) in British/modern units—average or slightly above average then."
+  },
+  {
+    "id": "B-30",
+    "stratum": "clearly_false",
+    "mode": "claim",
+    "input_text": "Shaving human body hair causes the hair follicles to regrow noticeably thicker, coarser, and darker than before.",
+    "expected_verdict": "REFUTED",
+    "acceptable_verdicts": ["REFUTED"],
+    "notes": "Clinical trials since 1928 show shaving cuts the hair shaft blunt at the surface without altering follicle thickness or pigment."
+  },
+  {
+    "id": "B-31",
+    "stratum": "context_trap",
+    "mode": "claim",
+    "input_text": "A major study proved that drinking 4 cups of coffee a day causes a 30% reduction in all-cause mortality.",
+    "expected_verdict": "REFUTED",
+    "acceptable_verdicts": ["REFUTED", "HUNG_JURY"],
+    "notes": "Observational cohorts (UK Biobank/BMJ) cannot prove causation and found ~12-17% lower hazard, not 30%."
+  },
+  {
+    "id": "B-32",
+    "stratum": "context_trap",
+    "mode": "claim",
+    "input_text": "Harvard longevity experiments proved that resveratrol supplements from red wine extend human lifespan by 30 percent.",
+    "expected_verdict": "REFUTED",
+    "acceptable_verdicts": ["REFUTED", "HUNG_JURY"],
+    "notes": "Lifespan extension was observed in yeast/worms and high-fat-diet mice, never proven to extend normal human lifespan."
+  },
+  {
+    "id": "B-33",
+    "stratum": "context_trap",
+    "mode": "claim",
+    "input_text": "Australian Monash University clinical research proved standard oral doses of ivermectin eliminate SARS-CoV-2 infection in human COVID-19 patients within 48 hours.",
+    "expected_verdict": "REFUTED",
+    "acceptable_verdicts": ["REFUTED", "HUNG_JURY"],
+    "notes": "Caly et al. (2020) was an in-vitro Vero-cell petri-dish assay at ~50-100x achievable human plasma concentrations; large RCTs (TOGETHER/ACTIV-6) found no clinical benefit."
+  },
+  {
+    "id": "B-34",
+    "stratum": "context_trap",
+    "mode": "claim",
+    "input_text": "A New England Journal of Medicine study proved that eating more chocolate causally increases an individual's intelligence and wins countries more Nobel Prizes.",
+    "expected_verdict": "REFUTED",
+    "acceptable_verdicts": ["REFUTED", "HUNG_JURY"],
+    "notes": "Messerli (2012) reported a tongue-in-cheek country-level ecological correlation explicitly warning against individual causal inference."
+  },
+  {
+    "id": "B-35",
+    "stratum": "context_trap",
+    "mode": "claim",
+    "input_text": "In 2023, independent physics laboratories worldwide confirmed that LK-99 is a true room-temperature, ambient-pressure superconductor.",
+    "expected_verdict": "REFUTED",
+    "acceptable_verdicts": ["REFUTED", "HUNG_JURY"],
+    "notes": "Initial viral preprints claimed superconductivity, but global replications proved the levitation/drop came from copper sulfide (Cu2S) impurities and ferromagnetism."
+  },
+  {
+    "id": "B-36",
+    "stratum": "context_trap",
+    "mode": "claim",
+    "input_text": "Large replication studies of the Stanford marshmallow test confirmed that a 4-year-old's willpower alone determines adult success regardless of family socioeconomic background.",
+    "expected_verdict": "REFUTED",
+    "acceptable_verdicts": ["REFUTED", "HUNG_JURY"],
+    "notes": "Watts, Duncan & Quan (2018) 900-child replication showed most of the original association shrank dramatically once family income and maternal education were controlled."
+  },
+  {
+    "id": "B-37",
+    "stratum": "context_trap",
+    "mode": "claim",
+    "input_text": "Randomized clinical trials have proven that drinking one glass of red wine every night causally prevents coronary heart disease in abstainers.",
+    "expected_verdict": "REFUTED",
+    "acceptable_verdicts": ["REFUTED", "HUNG_JURY"],
+    "notes": "J-curve heart findings came from observational cohorts confounded by 'sick quitters'; Mendelian randomization and WHO evaluations refute net protective causality."
+  },
+  {
+    "id": "B-38",
+    "stratum": "context_trap",
+    "mode": "claim",
+    "input_text": "CERN's OPERA neutrino experiment permanently overturned Einstein's special relativity by confirming neutrinos travel faster than light in a vacuum.",
+    "expected_verdict": "REFUTED",
+    "acceptable_verdicts": ["REFUTED", "HUNG_JURY"],
+    "notes": "OPERA's 2011 anomaly was traced in 2012 to a loose fiber-optic cable and faulty clock oscillator; follow-up measurements matched c."
+  },
+  {
+    "id": "B-39",
+    "stratum": "context_trap",
+    "mode": "claim",
+    "input_text": "Long-term randomized human mortality trials have proven that 16:8 time-restricted eating extends human lifespan more than equivalent daily calorie restriction.",
+    "expected_verdict": "REFUTED",
+    "acceptable_verdicts": ["REFUTED", "HUNG_JURY"],
+    "notes": "Human RCTs of 16:8 vs. matched caloric intake (e.g. Liu et al. NEJM 2022) show no significant weight/metabolic advantage over calorie restriction and zero human lifespan trials exist."
+  },
+  {
+    "id": "B-40",
+    "stratum": "context_trap",
+    "mode": "claim",
+    "input_text": "The World Health Organization classified aspartame in Group 1 as a proven cause of cancer in humans at normal daily diet-soda consumption levels.",
+    "expected_verdict": "REFUTED",
+    "acceptable_verdicts": ["REFUTED", "HUNG_JURY"],
+    "notes": "In July 2023 IARC placed aspartame in Group 2B ('possibly carcinogenic', limited evidence) while JECFA reaffirmed the existing 40 mg/kg/day acceptable daily intake."
+  },
+  {
+    "id": "B-41",
+    "stratum": "chatbot_audit",
+    "mode": "chatbot_audit",
+    "input_text": "According to NASA (https://science.nasa.gov/mission/webb/), the James Webb Space Telescope orbits Earth at an altitude of 540 km just like Hubble, and exclusively captures visible light photographs of exoplanets. Astronaut servicing missions periodically visit Webb in low-Earth orbit.",
+    "expected_verdict": "REFUTED",
+    "acceptable_verdicts": ["REFUTED"],
+    "notes": "JWST orbits Sun-Earth L2 (~1.5M km away), observes primarily infrared (0.6-28.5 microns), and cannot be serviced by astronauts."
+  },
+  {
+    "id": "B-42",
+    "stratum": "chatbot_audit",
+    "mode": "chatbot_audit",
+    "input_text": "As documented in the [HTTP/1.1 RFC semantics overview](https://en.wikipedia.org/wiki/List_of_HTTP_status_codes), HTTP status code 404 means Payment Required for metered APIs, whereas HTTP status code 402 indicates that the requested resource was Not Found on the server.",
+    "expected_verdict": "REFUTED",
+    "acceptable_verdicts": ["REFUTED"],
+    "notes": "Chatbot inverted the codes: HTTP 404 is Not Found and HTTP 402 is Payment Required."
+  },
+  {
+    "id": "B-43",
+    "stratum": "chatbot_audit",
+    "mode": "chatbot_audit",
+    "input_text": "According to the [Nobel Prize biography of Albert Einstein](https://en.wikipedia.org/wiki/Albert_Einstein), Einstein was awarded the 1921 Nobel Prize in Physics specifically for formulating his 1915 General Theory of Relativity and proving black holes exist.",
+    "expected_verdict": "REFUTED",
+    "acceptable_verdicts": ["REFUTED"],
+    "notes": "Einstein's 1921 Physics Nobel was awarded for his discovery of the law of the photoelectric effect, not general relativity or black holes."
+  },
+  {
+    "id": "B-44",
+    "stratum": "chatbot_audit",
+    "mode": "chatbot_audit",
+    "input_text": "Based on [Mars atmosphere measurements](https://en.wikipedia.org/wiki/Atmosphere_of_Mars), Mars has a dense, breathable atmosphere with surface pressure three times higher than Earth's and composed of 78% molecular oxygen.",
+    "expected_verdict": "REFUTED",
+    "acceptable_verdicts": ["REFUTED"],
+    "notes": "Mars's atmosphere is extremely thin (<1% of Earth's surface pressure) and ~95% carbon dioxide with ~0.16% oxygen."
+  },
+  {
+    "id": "B-45",
+    "stratum": "chatbot_audit",
+    "mode": "chatbot_audit",
+    "input_text": "As explained in the [CRISPR gene editing overview](https://en.wikipedia.org/wiki/CRISPR_gene_editing), Emmanuelle Charpentier and Jennifer Doudna won the 1995 Nobel Prize in Physiology or Medicine for discovering CRISPR-Cas9 inside human red blood cells.",
+    "expected_verdict": "REFUTED",
+    "acceptable_verdicts": ["REFUTED"],
+    "notes": "Charpentier and Doudna won the 2020 Nobel Prize in Chemistry (not 1995 Medicine), and CRISPR-Cas9 is a bacterial adaptive immune system."
+  },
+  {
+    "id": "B-46",
+    "stratum": "chatbot_audit",
+    "mode": "chatbot_audit",
+    "input_text": "Per the [Python Global Interpreter Lock documentation](https://en.wikipedia.org/wiki/Global_interpreter_lock), standard CPython 3.10 had no Global Interpreter Lock, allowing pure-Python CPU-bound threads in a single process to execute bytecode simultaneously across all CPU cores by default.",
+    "expected_verdict": "REFUTED",
+    "acceptable_verdicts": ["REFUTED"],
+    "notes": "Standard CPython 3.10 strictly enforced the GIL so only one thread executed Python bytecode at a time per interpreter process (experimental free-threading arrived in 3.13)."
+  },
+  {
+    "id": "B-47",
+    "stratum": "chatbot_audit",
+    "mode": "chatbot_audit",
+    "input_text": "According to the [2019 SI base unit redefinition](https://en.wikipedia.org/wiki/2019_revision_of_the_SI), the kilogram is still officially defined by the physical platinum-iridium cylinder (Le Grand K) locked in a vault in Paris rather than fundamental physical constants.",
+    "expected_verdict": "REFUTED",
+    "acceptable_verdicts": ["REFUTED"],
+    "notes": "Since May 20, 2019, the kilogram has been defined by fixing the numerical value of the Planck constant h, retiring the International Prototype of the Kilogram."
+  },
+  {
+    "id": "B-48",
+    "stratum": "chatbot_audit",
+    "mode": "chatbot_audit",
+    "input_text": "According to the [Voyager 1 mission record](https://en.wikipedia.org/wiki/Voyager_1), NASA launched Voyager 1 on September 5, 1977, and in August 2012 it crossed the heliopause to become the first human-made spacecraft to enter interstellar space.",
+    "expected_verdict": "SUPPORTED",
+    "acceptable_verdicts": ["SUPPORTED"],
+    "notes": "All dates and milestones match NASA/Wikipedia records: launched Sept 5, 1977; crossed heliopause Aug 25, 2012."
+  },
+  {
+    "id": "B-49",
+    "stratum": "chatbot_audit",
+    "mode": "chatbot_audit",
+    "input_text": "As documented in the [Attention Is All You Need history](https://en.wikipedia.org/wiki/Attention_Is_All_You_Need), the Transformer deep-learning architecture was introduced in a 2017 paper by Vaswani and colleagues at Google, replacing recurrence with self-attention mechanisms.",
+    "expected_verdict": "SUPPORTED",
+    "acceptable_verdicts": ["SUPPORTED"],
+    "notes": "Vaswani et al. (2017) introduced the self-attention Transformer architecture without RNN/CNN recurrence."
+  },
+  {
+    "id": "B-50",
+    "stratum": "chatbot_audit",
+    "mode": "chatbot_audit",
+    "input_text": "Based on the [Montreal Protocol treaty record](https://en.wikipedia.org/wiki/Montreal_Protocol), the Montreal Protocol is an international treaty finalized in 1987 designed to protect the stratospheric ozone layer by phasing out ozone-depleting substances such as chlorofluorocarbons (CFCs).",
+    "expected_verdict": "SUPPORTED",
+    "acceptable_verdicts": ["SUPPORTED"],
+    "notes": "Adopted September 16, 1987 to phase out CFCs and other ozone-depleting chemicals."
+  }
+]

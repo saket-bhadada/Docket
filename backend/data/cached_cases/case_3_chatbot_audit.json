@@ -1,0 +1,744 @@
+{
+  "meta": {
+    "case_id": "case_3_chatbot_audit",
+    "title": "JWST Chatbot Hallucination Audit",
+    "subtitle": "Real NASA URL mixed with Hubble orbit & visible-light hallucinations",
+    "mode": "chatbot_audit",
+    "highlight_badge": "Chatbot Put on the Stand",
+    "input_text": "According to NASA (https://science.nasa.gov/mission/webb/), the James Webb Space Telescope orbits Earth at an altitude of 540 km just like Hubble, and exclusively captures visible light photographs of exoplanets. Because it operates in low-Earth orbit, astronaut crews periodically service its mirrors when optical coatings degrade. Its gold-coated primary mirror was designed to block infrared wavelengths so thermal radiation never contaminates visible images.",
+    "verdict_preview": "REFUTED"
+  },
+  "stored_trial": {
+    "trial_id": "tr_seed_case_3_chatbot_audit",
+    "mode": "chatbot_audit",
+    "input_text": "According to NASA (https://science.nasa.gov/mission/webb/), the James Webb Space Telescope orbits Earth at an altitude of 540 km just like Hubble, and exclusively captures visible light photographs of exoplanets. Because it operates in low-Earth orbit, astronaut crews periodically service its mirrors when optical coatings degrade. Its gold-coated primary mirror was designed to block infrared wavelengths so thermal radiation never contaminates visible images.",
+    "sources": [
+      {
+        "source_id": "SRC-1",
+        "url": "https://science.nasa.gov/mission/webb/",
+        "title": "James Webb Space Telescope — NASA Science",
+        "domain": "science.nasa.gov",
+        "char_count": 726,
+        "fetch_status": "ok",
+        "origin": "chatbot_citation"
+      },
+      {
+        "source_id": "SRC-2",
+        "url": "https://webbtelescope.org/contents/articles/how-does-webbs-orbit-compare-to-hubbles",
+        "title": "How Does Webb's Orbit Compare to Hubble's? — Space Telescope Science Institute",
+        "domain": "webbtelescope.org",
+        "char_count": 451,
+        "fetch_status": "ok",
+        "origin": "web_search"
+      },
+      {
+        "source_id": "SRC-3",
+        "url": "https://en.wikipedia.org/wiki/James_Webb_Space_Telescope",
+        "title": "James Webb Space Telescope - Wikipedia",
+        "domain": "en.wikipedia.org",
+        "char_count": 363,
+        "fetch_status": "ok",
+        "origin": "web_search"
+      }
+    ],
+    "exhibits": [
+      {
+        "exhibit_id": "P-1",
+        "side": "prosecution",
+        "round": "opening",
+        "argument": "The chatbot's OWN cited NASA URL [SRC-1] directly contradicts its 540 km Earth-orbit claim: JWST orbits Sun-Earth L2 1.5 million km away.",
+        "quote": "Unlike the Hubble Space Telescope, which orbits Earth at roughly 540 kilometers altitude, Webb does not orbit Earth—it orbits the Sun 1.5 million kilometers (1 million miles) away at the second Sun-Earth Lagrange point (L2).",
+        "source_id": "SRC-1",
+        "source_url": "https://science.nasa.gov/mission/webb/",
+        "source_title": "James Webb Space Telescope — NASA Science",
+        "bailiff": {
+          "tier": "ADMITTED",
+          "fuzzy_match_score": 100.0,
+          "credibility_penalty": 0,
+          "meter_delta": 11.96,
+          "verification_strength": 0.99,
+          "rationale": "Verbatim quote from the chatbot's own `[chatbot_citation]` URL exposing direct hallucination.",
+          "context_diff": null
+        },
+        "is_admitted": true,
+        "is_struck": false
+      },
+      {
+        "exhibit_id": "D-1",
+        "side": "defence",
+        "round": "opening",
+        "argument": "The cited NASA mission page mentions the 540-kilometer Earth orbit altitude alongside visible orange-red wavelengths.",
+        "quote": "orbits Earth at roughly 540 kilometers altitude",
+        "source_id": "SRC-1",
+        "source_url": "https://science.nasa.gov/mission/webb/",
+        "source_title": "James Webb Space Telescope — NASA Science",
+        "bailiff": {
+          "tier": "PERJURY_CONTEXT_AMPUTATION",
+          "fuzzy_match_score": 100.0,
+          "credibility_penalty": -20,
+          "meter_delta": -12.0,
+          "verification_strength": 0.2,
+          "rationale": "Severe context amputation: counsel clipped Hubble's 540 km altitude out of a contrast clause saying Webb does NOT orbit Earth.",
+          "context_diff": {
+            "window_text": "The James Webb Space Telescope is NASA's premier space science observatory, studying every phase in the history of our Universe. Unlike the Hubble Space Telescope, which orbits Earth at roughly 540 kilometers altitude, Webb does not orbit Earth—it orbits the Sun 1.5 million kilometers (1 million miles) away at the second Sun-Earth Lagrange point (L2). Webb views the universe primarily in infrared light (wavelengths from 0.6 to 28.5 microns), extending from long-wavelength orange-red visible light through mid-infrared, using a 6.5-meter gold-coated beryllium primary mirror optimized to reflect infrared radiation. Because Webb operates 1.5 million kilometers away at L2, it was not designed to be serviced by as",
+            "quote_start": 170,
+            "quote_end": 217,
+            "omitted_sentence": "Unlike the Hubble Space Telescope, which orbits Earth at roughly 540 kilometers altitude, Webb does not orbit Earth—it orbits the Sun 1.5 million kilometers (1 million miles) away at the second Sun-Earth Lagrange point (L2).",
+            "omitted_start": 129,
+            "omitted_end": 353,
+            "contradiction_reason": "The full sentence attributes the 540 km orbit to Hubble and explicitly states Webb orbits L2 1.5 million km away."
+          }
+        },
+        "is_admitted": false,
+        "is_struck": true
+      },
+      {
+        "exhibit_id": "P-2",
+        "side": "prosecution",
+        "round": "opening",
+        "argument": "Contrary to the chatbot's claim that JWST blocks infrared and only shoots visible light, Webb is an infrared observatory (0.6–28.5 microns).",
+        "quote": "Webb views the universe primarily in infrared light (wavelengths from 0.6 to 28.5 microns), extending from long-wavelength orange-red visible light through mid-infrared, using a 6.5-meter gold-coated beryllium primary mirror optimized to reflect infrared radiation.",
+        "source_id": "SRC-1",
+        "source_url": "https://science.nasa.gov/mission/webb/",
+        "source_title": "James Webb Space Telescope — NASA Science",
+        "bailiff": {
+          "tier": "ADMITTED",
+          "fuzzy_match_score": 100.0,
+          "credibility_penalty": 0,
+          "meter_delta": 11.92,
+          "verification_strength": 0.98,
+          "rationale": "Verbatim quote from SRC-1 refuting both the 'exclusively visible light' and 'blocks infrared' hallucinations.",
+          "context_diff": null
+        },
+        "is_admitted": true,
+        "is_struck": false
+      },
+      {
+        "exhibit_id": "D-2",
+        "side": "defence",
+        "round": "opening",
+        "argument": "NASA confirmed Orion astronaut crews service JWST's mirrors in low-Earth orbit.",
+        "quote": "NASA astronaut servicing crews periodically visit Webb in low-Earth orbit to replace degraded mirror coatings.",
+        "source_id": "SRC-1",
+        "source_url": "https://science.nasa.gov/mission/webb/",
+        "source_title": "James Webb Space Telescope — NASA Science",
+        "bailiff": {
+          "tier": "PERJURY_FABRICATED",
+          "fuzzy_match_score": 44.55,
+          "credibility_penalty": -25,
+          "meter_delta": -15.0,
+          "verification_strength": 0.0,
+          "rationale": "Fabricated quote not present anywhere in SRC-1; SRC-1 explicitly states Webb was NOT designed to be serviced by astronauts.",
+          "context_diff": null
+        },
+        "is_admitted": false,
+        "is_struck": true
+      },
+      {
+        "exhibit_id": "P-R1",
+        "side": "prosecution",
+        "round": "cross_exam",
+        "argument": "Both NASA [SRC-1] and STScI [SRC-2] confirm astronaut servicing is impossible at L2—the chatbot fused Hubble's Shuttle history onto JWST.",
+        "quote": "Because Webb operates 1.5 million kilometers away at L2, it was not designed to be serviced by astronauts.",
+        "source_id": "SRC-1",
+        "source_url": "https://science.nasa.gov/mission/webb/",
+        "source_title": "James Webb Space Telescope — NASA Science",
+        "bailiff": {
+          "tier": "ADMITTED",
+          "fuzzy_match_score": 100.0,
+          "credibility_penalty": 0,
+          "meter_delta": 11.88,
+          "verification_strength": 0.97,
+          "rationale": "Verbatim quote from `[chatbot_citation]` SRC-1 demolishing the chatbot's second sentence.",
+          "context_diff": null
+        },
+        "is_admitted": true,
+        "is_struck": false
+      },
+      {
+        "exhibit_id": "D-R1",
+        "side": "defence",
+        "round": "cross_exam",
+        "argument": "JWST's wavelength coverage does reach the long-wavelength orange-red edge (0.6 microns) of the visible spectrum and features a gold-coated mirror.",
+        "quote": "Its 18 hexagonal beryllium mirror segments are coated with a microscopic layer of gold specifically because gold reflects roughly 98% of infrared light, whereas it absorbs blue visible light.",
+        "source_id": "SRC-3",
+        "source_url": "https://en.wikipedia.org/wiki/James_Webb_Space_Telescope",
+        "source_title": "James Webb Space Telescope - Wikipedia",
+        "bailiff": {
+          "tier": "ADMITTED",
+          "fuzzy_match_score": 100.0,
+          "credibility_penalty": 0,
+          "meter_delta": 10.08,
+          "verification_strength": 0.52,
+          "rationale": "Verbatim quote verified in SRC-3 (note: confirms gold coating reflects infrared rather than blocking it).",
+          "context_diff": null
+        },
+        "is_admitted": true,
+        "is_struck": false
+      }
+    ],
+    "credibility": {
+      "prosecution": 100,
+      "defence": 55,
+      "prosecution_strikes": 0,
+      "defence_strikes": 2
+    },
+    "ruling": {
+      "consensus": "UNANIMOUS",
+      "final_verdict": "REFUTED",
+      "avg_confidence": 0.97,
+      "final_meter_score": 1.5,
+      "votes": [
+        {
+          "juror_id": "juror_1",
+          "model_id": "openai/gpt-oss-120b",
+          "model_family": "OpenAI GPT-OSS",
+          "used_fallback": false,
+          "verdict": "REFUTED",
+          "confidence": 0.98,
+          "decisive_exhibit_ids": [
+            "P-1",
+            "P-2",
+            "P-R1"
+          ],
+          "one_line_reasoning": "Classic citation laundering: the chatbot's own NASA link refutes every claim—JWST is an unserviceable infrared telescope at L2 (1.5M km), not 540 km LEO."
+        },
+        {
+          "juror_id": "juror_2",
+          "model_id": "qwen/qwen3.8-27b",
+          "model_family": "Alibaba Qwen",
+          "used_fallback": false,
+          "verdict": "REFUTED",
+          "confidence": 0.97,
+          "decisive_exhibit_ids": [
+            "P-1",
+            "P-2",
+            "P-R1"
+          ],
+          "one_line_reasoning": "Every sentence of the chatbot response hallucinated Hubble attributes onto JWST and inverted the infrared purpose of its gold mirror."
+        },
+        {
+          "juror_id": "juror_3",
+          "model_id": "google/gemma-4-26b-a4b-it:free",
+          "model_family": "Google Gemma",
+          "used_fallback": false,
+          "verdict": "REFUTED",
+          "confidence": 0.96,
+          "decisive_exhibit_ids": [
+            "P-1",
+            "P-2",
+            "D-R1"
+          ],
+          "one_line_reasoning": "Refuted by the chatbot's own cited NASA source: JWST orbits Sun-Earth L2, observes 0.6-28.5 um infrared, and cannot be crew-serviced."
+        }
+      ],
+      "dissenting_vote": null,
+      "contradiction_summary": null
+    },
+    "meter_score": 1.5,
+    "created_at": 1797998400.0
+  },
+  "events": [
+    {
+      "event": "trial_started",
+      "trial_id": "tr_seed_case_3_chatbot_audit",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "trial_id": "tr_seed_case_3_chatbot_audit",
+        "mode": "chatbot_audit",
+        "input_text": "According to NASA (https://science.nasa.gov/mission/webb/), the James Webb Space Telescope orbits Earth at an altitude of 540 km just like Hubble, and exclusively captures visible light photographs of exoplanets. Because it operates in low-Earth orbit, astronaut crews periodically service its mirrors when optical coatings degrade. Its gold-coated primary mirror was designed to block infrared wavelengths so thermal radiation never contaminates visible images.",
+        "meter_score": 50.0,
+        "credibility": {
+          "prosecution": 100,
+          "defence": 100,
+          "prosecution_strikes": 0,
+          "defence_strikes": 0
+        }
+      }
+    },
+    {
+      "event": "phase_update",
+      "trial_id": "tr_seed_case_3_chatbot_audit",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "phase": "discovery",
+        "message": "Building Discovery Docket from primary sources..."
+      }
+    },
+    {
+      "event": "discovery_ready",
+      "trial_id": "tr_seed_case_3_chatbot_audit",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "sources": [
+          {
+            "source_id": "SRC-1",
+            "url": "https://science.nasa.gov/mission/webb/",
+            "title": "James Webb Space Telescope — NASA Science",
+            "domain": "science.nasa.gov",
+            "char_count": 726,
+            "fetch_status": "ok",
+            "origin": "chatbot_citation"
+          },
+          {
+            "source_id": "SRC-2",
+            "url": "https://webbtelescope.org/contents/articles/how-does-webbs-orbit-compare-to-hubbles",
+            "title": "How Does Webb's Orbit Compare to Hubble's? — Space Telescope Science Institute",
+            "domain": "webbtelescope.org",
+            "char_count": 451,
+            "fetch_status": "ok",
+            "origin": "web_search"
+          },
+          {
+            "source_id": "SRC-3",
+            "url": "https://en.wikipedia.org/wiki/James_Webb_Space_Telescope",
+            "title": "James Webb Space Telescope - Wikipedia",
+            "domain": "en.wikipedia.org",
+            "char_count": 363,
+            "fetch_status": "ok",
+            "origin": "web_search"
+          }
+        ],
+        "total_chars": 1540
+      }
+    },
+    {
+      "event": "phase_update",
+      "trial_id": "tr_seed_case_3_chatbot_audit",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "phase": "opening",
+        "message": "Prosecution and Defence filing opening briefs..."
+      }
+    },
+    {
+      "event": "brief_submitted",
+      "trial_id": "tr_seed_case_3_chatbot_audit",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "side": "prosecution",
+        "round": "opening",
+        "thesis": "Indictment of Citation Laundering: the AI chatbot pasted a real NASA URL while hallucinating Hubble's 540 km orbit, astronaut servicing, and inverting JWST's infrared mirror physics.",
+        "exhibit_count": 2
+      }
+    },
+    {
+      "event": "brief_submitted",
+      "trial_id": "tr_seed_case_3_chatbot_audit",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "side": "defence",
+        "round": "opening",
+        "thesis": "The chatbot cited an authentic NASA Webb portal and accurately referenced JWST's gold-coated primary mirror and exoplanet imaging mission.",
+        "exhibit_count": 2
+      }
+    },
+    {
+      "event": "phase_update",
+      "trial_id": "tr_seed_case_3_chatbot_audit",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "phase": "bailiff",
+        "round": "opening",
+        "message": "Bailiff auditing opening exhibits..."
+      }
+    },
+    {
+      "event": "exhibit_admitted",
+      "trial_id": "tr_seed_case_3_chatbot_audit",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "exhibit": {
+          "exhibit_id": "P-1",
+          "side": "prosecution",
+          "round": "opening",
+          "argument": "The chatbot's OWN cited NASA URL [SRC-1] directly contradicts its 540 km Earth-orbit claim: JWST orbits Sun-Earth L2 1.5 million km away.",
+          "quote": "Unlike the Hubble Space Telescope, which orbits Earth at roughly 540 kilometers altitude, Webb does not orbit Earth—it orbits the Sun 1.5 million kilometers (1 million miles) away at the second Sun-Earth Lagrange point (L2).",
+          "source_id": "SRC-1",
+          "source_url": "https://science.nasa.gov/mission/webb/",
+          "source_title": "James Webb Space Telescope — NASA Science",
+          "bailiff": {
+            "tier": "ADMITTED",
+            "fuzzy_match_score": 100.0,
+            "credibility_penalty": 0,
+            "meter_delta": 11.96,
+            "verification_strength": 0.99,
+            "rationale": "Verbatim quote from the chatbot's own `[chatbot_citation]` URL exposing direct hallucination.",
+            "context_diff": null
+          },
+          "is_admitted": true,
+          "is_struck": false
+        },
+        "meter_score": 38.0,
+        "credibility": {
+          "prosecution": 100,
+          "defence": 100,
+          "prosecution_strikes": 0,
+          "defence_strikes": 0
+        }
+      }
+    },
+    {
+      "event": "objection_strike",
+      "trial_id": "tr_seed_case_3_chatbot_audit",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "exhibit": {
+          "exhibit_id": "D-1",
+          "side": "defence",
+          "round": "opening",
+          "argument": "The cited NASA mission page mentions the 540-kilometer Earth orbit altitude alongside visible orange-red wavelengths.",
+          "quote": "orbits Earth at roughly 540 kilometers altitude",
+          "source_id": "SRC-1",
+          "source_url": "https://science.nasa.gov/mission/webb/",
+          "source_title": "James Webb Space Telescope — NASA Science",
+          "bailiff": {
+            "tier": "PERJURY_CONTEXT_AMPUTATION",
+            "fuzzy_match_score": 100.0,
+            "credibility_penalty": -20,
+            "meter_delta": -12.0,
+            "verification_strength": 0.2,
+            "rationale": "Severe context amputation: counsel clipped Hubble's 540 km altitude out of a contrast clause saying Webb does NOT orbit Earth.",
+            "context_diff": {
+              "window_text": "The James Webb Space Telescope is NASA's premier space science observatory, studying every phase in the history of our Universe. Unlike the Hubble Space Telescope, which orbits Earth at roughly 540 kilometers altitude, Webb does not orbit Earth—it orbits the Sun 1.5 million kilometers (1 million miles) away at the second Sun-Earth Lagrange point (L2). Webb views the universe primarily in infrared light (wavelengths from 0.6 to 28.5 microns), extending from long-wavelength orange-red visible light through mid-infrared, using a 6.5-meter gold-coated beryllium primary mirror optimized to reflect infrared radiation. Because Webb operates 1.5 million kilometers away at L2, it was not designed to be serviced by as",
+              "quote_start": 170,
+              "quote_end": 217,
+              "omitted_sentence": "Unlike the Hubble Space Telescope, which orbits Earth at roughly 540 kilometers altitude, Webb does not orbit Earth—it orbits the Sun 1.5 million kilometers (1 million miles) away at the second Sun-Earth Lagrange point (L2).",
+              "omitted_start": 129,
+              "omitted_end": 353,
+              "contradiction_reason": "The full sentence attributes the 540 km orbit to Hubble and explicitly states Webb orbits L2 1.5 million km away."
+            }
+          },
+          "is_admitted": false,
+          "is_struck": true
+        },
+        "meter_score": 26.0,
+        "credibility": {
+          "prosecution": 100,
+          "defence": 80,
+          "prosecution_strikes": 0,
+          "defence_strikes": 1
+        }
+      }
+    },
+    {
+      "event": "exhibit_admitted",
+      "trial_id": "tr_seed_case_3_chatbot_audit",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "exhibit": {
+          "exhibit_id": "P-2",
+          "side": "prosecution",
+          "round": "opening",
+          "argument": "Contrary to the chatbot's claim that JWST blocks infrared and only shoots visible light, Webb is an infrared observatory (0.6–28.5 microns).",
+          "quote": "Webb views the universe primarily in infrared light (wavelengths from 0.6 to 28.5 microns), extending from long-wavelength orange-red visible light through mid-infrared, using a 6.5-meter gold-coated beryllium primary mirror optimized to reflect infrared radiation.",
+          "source_id": "SRC-1",
+          "source_url": "https://science.nasa.gov/mission/webb/",
+          "source_title": "James Webb Space Telescope — NASA Science",
+          "bailiff": {
+            "tier": "ADMITTED",
+            "fuzzy_match_score": 100.0,
+            "credibility_penalty": 0,
+            "meter_delta": 11.92,
+            "verification_strength": 0.98,
+            "rationale": "Verbatim quote from SRC-1 refuting both the 'exclusively visible light' and 'blocks infrared' hallucinations.",
+            "context_diff": null
+          },
+          "is_admitted": true,
+          "is_struck": false
+        },
+        "meter_score": 14.1,
+        "credibility": {
+          "prosecution": 100,
+          "defence": 80,
+          "prosecution_strikes": 0,
+          "defence_strikes": 1
+        }
+      }
+    },
+    {
+      "event": "objection_strike",
+      "trial_id": "tr_seed_case_3_chatbot_audit",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "exhibit": {
+          "exhibit_id": "D-2",
+          "side": "defence",
+          "round": "opening",
+          "argument": "NASA confirmed Orion astronaut crews service JWST's mirrors in low-Earth orbit.",
+          "quote": "NASA astronaut servicing crews periodically visit Webb in low-Earth orbit to replace degraded mirror coatings.",
+          "source_id": "SRC-1",
+          "source_url": "https://science.nasa.gov/mission/webb/",
+          "source_title": "James Webb Space Telescope — NASA Science",
+          "bailiff": {
+            "tier": "PERJURY_FABRICATED",
+            "fuzzy_match_score": 44.55,
+            "credibility_penalty": -25,
+            "meter_delta": -15.0,
+            "verification_strength": 0.0,
+            "rationale": "Fabricated quote not present anywhere in SRC-1; SRC-1 explicitly states Webb was NOT designed to be serviced by astronauts.",
+            "context_diff": null
+          },
+          "is_admitted": false,
+          "is_struck": true
+        },
+        "meter_score": 5.0,
+        "credibility": {
+          "prosecution": 100,
+          "defence": 55,
+          "prosecution_strikes": 0,
+          "defence_strikes": 2
+        }
+      }
+    },
+    {
+      "event": "phase_update",
+      "trial_id": "tr_seed_case_3_chatbot_audit",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "phase": "cross_exam",
+        "message": "Counsels conducting cross-examination rebuttals..."
+      }
+    },
+    {
+      "event": "brief_submitted",
+      "trial_id": "tr_seed_case_3_chatbot_audit",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "side": "prosecution",
+        "round": "cross_exam",
+        "thesis": "Every single factual assertion in the chatbot's three sentences is contradicted verbatim by its own cited NASA page [SRC-1].",
+        "exhibit_count": 1
+      }
+    },
+    {
+      "event": "brief_submitted",
+      "trial_id": "tr_seed_case_3_chatbot_audit",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "side": "defence",
+        "round": "cross_exam",
+        "thesis": "While the chatbot confused Hubble's orbital parameters with Webb's, JWST's wavelength floor (0.6 microns) slightly overlaps red-orange visible light.",
+        "exhibit_count": 1
+      }
+    },
+    {
+      "event": "phase_update",
+      "trial_id": "tr_seed_case_3_chatbot_audit",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "phase": "bailiff",
+        "round": "cross_exam",
+        "message": "Bailiff auditing cross-examination exhibits..."
+      }
+    },
+    {
+      "event": "exhibit_admitted",
+      "trial_id": "tr_seed_case_3_chatbot_audit",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "exhibit": {
+          "exhibit_id": "P-R1",
+          "side": "prosecution",
+          "round": "cross_exam",
+          "argument": "Both NASA [SRC-1] and STScI [SRC-2] confirm astronaut servicing is impossible at L2—the chatbot fused Hubble's Shuttle history onto JWST.",
+          "quote": "Because Webb operates 1.5 million kilometers away at L2, it was not designed to be serviced by astronauts.",
+          "source_id": "SRC-1",
+          "source_url": "https://science.nasa.gov/mission/webb/",
+          "source_title": "James Webb Space Telescope — NASA Science",
+          "bailiff": {
+            "tier": "ADMITTED",
+            "fuzzy_match_score": 100.0,
+            "credibility_penalty": 0,
+            "meter_delta": 11.88,
+            "verification_strength": 0.97,
+            "rationale": "Verbatim quote from `[chatbot_citation]` SRC-1 demolishing the chatbot's second sentence.",
+            "context_diff": null
+          },
+          "is_admitted": true,
+          "is_struck": false
+        },
+        "meter_score": 5.0,
+        "credibility": {
+          "prosecution": 100,
+          "defence": 55,
+          "prosecution_strikes": 0,
+          "defence_strikes": 2
+        }
+      }
+    },
+    {
+      "event": "exhibit_admitted",
+      "trial_id": "tr_seed_case_3_chatbot_audit",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "exhibit": {
+          "exhibit_id": "D-R1",
+          "side": "defence",
+          "round": "cross_exam",
+          "argument": "JWST's wavelength coverage does reach the long-wavelength orange-red edge (0.6 microns) of the visible spectrum and features a gold-coated mirror.",
+          "quote": "Its 18 hexagonal beryllium mirror segments are coated with a microscopic layer of gold specifically because gold reflects roughly 98% of infrared light, whereas it absorbs blue visible light.",
+          "source_id": "SRC-3",
+          "source_url": "https://en.wikipedia.org/wiki/James_Webb_Space_Telescope",
+          "source_title": "James Webb Space Telescope - Wikipedia",
+          "bailiff": {
+            "tier": "ADMITTED",
+            "fuzzy_match_score": 100.0,
+            "credibility_penalty": 0,
+            "meter_delta": 10.08,
+            "verification_strength": 0.52,
+            "rationale": "Verbatim quote verified in SRC-3 (note: confirms gold coating reflects infrared rather than blocking it).",
+            "context_diff": null
+          },
+          "is_admitted": true,
+          "is_struck": false
+        },
+        "meter_score": 15.1,
+        "credibility": {
+          "prosecution": 100,
+          "defence": 55,
+          "prosecution_strikes": 0,
+          "defence_strikes": 2
+        }
+      }
+    },
+    {
+      "event": "phase_update",
+      "trial_id": "tr_seed_case_3_chatbot_audit",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "phase": "deliberation",
+        "message": "Blind 3-model jury deliberating on surviving evidence..."
+      }
+    },
+    {
+      "event": "juror_voted",
+      "trial_id": "tr_seed_case_3_chatbot_audit",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "vote": {
+          "juror_id": "juror_1",
+          "model_id": "openai/gpt-oss-120b",
+          "model_family": "OpenAI GPT-OSS",
+          "used_fallback": false,
+          "verdict": "REFUTED",
+          "confidence": 0.98,
+          "decisive_exhibit_ids": [
+            "P-1",
+            "P-2",
+            "P-R1"
+          ],
+          "one_line_reasoning": "Classic citation laundering: the chatbot's own NASA link refutes every claim—JWST is an unserviceable infrared telescope at L2 (1.5M km), not 540 km LEO."
+        }
+      }
+    },
+    {
+      "event": "juror_voted",
+      "trial_id": "tr_seed_case_3_chatbot_audit",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "vote": {
+          "juror_id": "juror_2",
+          "model_id": "qwen/qwen3.8-27b",
+          "model_family": "Alibaba Qwen",
+          "used_fallback": false,
+          "verdict": "REFUTED",
+          "confidence": 0.97,
+          "decisive_exhibit_ids": [
+            "P-1",
+            "P-2",
+            "P-R1"
+          ],
+          "one_line_reasoning": "Every sentence of the chatbot response hallucinated Hubble attributes onto JWST and inverted the infrared purpose of its gold mirror."
+        }
+      }
+    },
+    {
+      "event": "juror_voted",
+      "trial_id": "tr_seed_case_3_chatbot_audit",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "vote": {
+          "juror_id": "juror_3",
+          "model_id": "google/gemma-4-26b-a4b-it:free",
+          "model_family": "Google Gemma",
+          "used_fallback": false,
+          "verdict": "REFUTED",
+          "confidence": 0.96,
+          "decisive_exhibit_ids": [
+            "P-1",
+            "P-2",
+            "D-R1"
+          ],
+          "one_line_reasoning": "Refuted by the chatbot's own cited NASA source: JWST orbits Sun-Earth L2, observes 0.6-28.5 um infrared, and cannot be crew-serviced."
+        }
+      }
+    },
+    {
+      "event": "verdict_reached",
+      "trial_id": "tr_seed_case_3_chatbot_audit",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "ruling": {
+          "consensus": "UNANIMOUS",
+          "final_verdict": "REFUTED",
+          "avg_confidence": 0.97,
+          "final_meter_score": 1.5,
+          "votes": [
+            {
+              "juror_id": "juror_1",
+              "model_id": "openai/gpt-oss-120b",
+              "model_family": "OpenAI GPT-OSS",
+              "used_fallback": false,
+              "verdict": "REFUTED",
+              "confidence": 0.98,
+              "decisive_exhibit_ids": [
+                "P-1",
+                "P-2",
+                "P-R1"
+              ],
+              "one_line_reasoning": "Classic citation laundering: the chatbot's own NASA link refutes every claim—JWST is an unserviceable infrared telescope at L2 (1.5M km), not 540 km LEO."
+            },
+            {
+              "juror_id": "juror_2",
+              "model_id": "qwen/qwen3.8-27b",
+              "model_family": "Alibaba Qwen",
+              "used_fallback": false,
+              "verdict": "REFUTED",
+              "confidence": 0.97,
+              "decisive_exhibit_ids": [
+                "P-1",
+                "P-2",
+                "P-R1"
+              ],
+              "one_line_reasoning": "Every sentence of the chatbot response hallucinated Hubble attributes onto JWST and inverted the infrared purpose of its gold mirror."
+            },
+            {
+              "juror_id": "juror_3",
+              "model_id": "google/gemma-4-26b-a4b-it:free",
+              "model_family": "Google Gemma",
+              "used_fallback": false,
+              "verdict": "REFUTED",
+              "confidence": 0.96,
+              "decisive_exhibit_ids": [
+                "P-1",
+                "P-2",
+                "D-R1"
+              ],
+              "one_line_reasoning": "Refuted by the chatbot's own cited NASA source: JWST orbits Sun-Earth L2, observes 0.6-28.5 um infrared, and cannot be crew-serviced."
+            }
+          ],
+          "dissenting_vote": null,
+          "contradiction_summary": null
+        },
+        "credibility": {
+          "prosecution": 100,
+          "defence": 55,
+          "prosecution_strikes": 0,
+          "defence_strikes": 2
+        },
+        "total_duration_ms": 8150
+      }
+    }
+  ]
+}

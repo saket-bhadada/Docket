@@ -1,0 +1,738 @@
+{
+  "meta": {
+    "case_id": "case_1_coffee_context",
+    "title": "4 Cups of Coffee & 30% Mortality Drop",
+    "subtitle": "Observational cohort association vs. causal 30% mortality proof",
+    "mode": "claim",
+    "highlight_badge": "Context Amputation & Overreach",
+    "input_text": "A major study proved that drinking 4 cups of coffee a day causes a 30% reduction in all-cause mortality.",
+    "verdict_preview": "REFUTED"
+  },
+  "stored_trial": {
+    "trial_id": "tr_seed_case_1_coffee_context",
+    "mode": "claim",
+    "input_text": "A major study proved that drinking 4 cups of coffee a day causes a 30% reduction in all-cause mortality.",
+    "sources": [
+      {
+        "source_id": "SRC-1",
+        "url": "https://jamanetwork.com/journals/jamainternalmedicine/fullarticle/2686145",
+        "title": "Association of Coffee Drinking With Mortality by Genetic Caffeine Metabolism Score — JAMA Internal Medicine",
+        "domain": "jamanetwork.com",
+        "char_count": 754,
+        "fetch_status": "ok",
+        "origin": "web_search"
+      },
+      {
+        "source_id": "SRC-2",
+        "url": "https://www.bmj.com/content/359/bmj.j5024",
+        "title": "Coffee consumption and health: umbrella review of meta-analyses of multiple health outcomes — The BMJ",
+        "domain": "bmj.com",
+        "char_count": 553,
+        "fetch_status": "ok",
+        "origin": "web_search"
+      },
+      {
+        "source_id": "SRC-3",
+        "url": "https://en.wikipedia.org/wiki/Health_effects_of_coffee",
+        "title": "Health effects of coffee - Wikipedia",
+        "domain": "en.wikipedia.org",
+        "char_count": 414,
+        "fetch_status": "ok",
+        "origin": "web_search"
+      }
+    ],
+    "exhibits": [
+      {
+        "exhibit_id": "P-1",
+        "side": "prosecution",
+        "round": "opening",
+        "argument": "The landmark UK Biobank study explicitly disclaims causality and found a 12% lower hazard—not a proven 30% causal drop.",
+        "quote": "However, because this was an observational cohort study rather than a randomized trial, causality cannot be established and residual confounding cannot be ruled out.",
+        "source_id": "SRC-1",
+        "source_url": "https://jamanetwork.com/journals/jamainternalmedicine/fullarticle/2686145",
+        "source_title": "Association of Coffee Drinking With Mortality by Genetic Caffeine Metabolism Score — JAMA Internal Medicine",
+        "bailiff": {
+          "tier": "ADMITTED",
+          "fuzzy_match_score": 100.0,
+          "credibility_penalty": 0,
+          "meter_delta": 11.8,
+          "verification_strength": 0.95,
+          "rationale": "Exact verbatim methodology caveat confirmed in SRC-1.",
+          "context_diff": null
+        },
+        "is_admitted": true,
+        "is_struck": false
+      },
+      {
+        "exhibit_id": "D-1",
+        "side": "defence",
+        "round": "opening",
+        "argument": "JAMA's 498,134-person study proves drinking 4 to 5 cups daily causally cuts human mortality.",
+        "quote": "Participants drinking 4 to 5 cups of coffee per day had a 12% lower hazard ratio for all-cause mortality (HR 0.88; 95% CI, 0.83-0.93) compared with non-coffee drinkers.",
+        "source_id": "SRC-1",
+        "source_url": "https://jamanetwork.com/journals/jamainternalmedicine/fullarticle/2686145",
+        "source_title": "Association of Coffee Drinking With Mortality by Genetic Caffeine Metabolism Score — JAMA Internal Medicine",
+        "bailiff": {
+          "tier": "PERJURY_CONTEXT_AMPUTATION",
+          "fuzzy_match_score": 100.0,
+          "credibility_penalty": -20,
+          "meter_delta": -12.0,
+          "verification_strength": 0.2,
+          "rationale": "Counsel excised the very next sentence explicitly stating observational data cannot establish causality.",
+          "context_diff": {
+            "window_text": "In this prospective cohort study of 498,134 UK Biobank participants aged 38 to 73 years followed over 10 years, inverse associations with all-cause mortality were observed across coffee intake strata. Participants drinking 4 to 5 cups of coffee per day had a 12% lower hazard ratio for all-cause mortality (HR 0.88; 95% CI, 0.83-0.93) compared with non-coffee drinkers. However, because this was an observational cohort study rather than a randomized trial, causality cannot be established and residual confounding cannot be ruled out. Adjusted models controlled for smoking status, body mass index, physical activity, and self-reported health, yet healthy-user bias may partially account for differences between habitual coffee consumers and abstainers.",
+            "quote_start": 201,
+            "quote_end": 369,
+            "omitted_sentence": "However, because this was an observational cohort study rather than a randomized trial, causality cannot be established and residual confounding cannot be ruled out.",
+            "omitted_start": 370,
+            "omitted_end": 535,
+            "contradiction_reason": "Directly refutes Defence's claim that the study proved a causal reduction in mortality."
+          }
+        },
+        "is_admitted": false,
+        "is_struck": true
+      },
+      {
+        "exhibit_id": "P-2",
+        "side": "prosecution",
+        "round": "opening",
+        "argument": "The BMJ umbrella review of 201 meta-analyses peaked at ~17% observational risk difference, refuting the exaggerated 30% figure.",
+        "quote": "The largest relative risk reduction in all-cause mortality was seen at three to four cups a day compared with no coffee (relative risk 0.83, 95% CI 0.83 to 0.88), corresponding to roughly a 17% lower observed risk rather than 30%.",
+        "source_id": "SRC-2",
+        "source_url": "https://www.bmj.com/content/359/bmj.j5024",
+        "source_title": "Coffee consumption and health: umbrella review of meta-analyses of multiple health outcomes — The BMJ",
+        "bailiff": {
+          "tier": "ADMITTED",
+          "fuzzy_match_score": 100.0,
+          "credibility_penalty": 0,
+          "meter_delta": 11.68,
+          "verification_strength": 0.92,
+          "rationale": "Verbatim quote accurately reflects the umbrella review's peak effect size.",
+          "context_diff": null
+        },
+        "is_admitted": true,
+        "is_struck": false
+      },
+      {
+        "exhibit_id": "D-2",
+        "side": "defence",
+        "round": "opening",
+        "argument": "Across 201 meta-analyses, clinical science conclusively proved coffee prevents all-cause death by nearly a third.",
+        "quote": "Across 201 meta-analyses of observational research and 17 meta-analyses of interventional studies, coffee consumption was more often associated with benefit than harm.",
+        "source_id": "SRC-2",
+        "source_url": "https://www.bmj.com/content/359/bmj.j5024",
+        "source_title": "Coffee consumption and health: umbrella review of meta-analyses of multiple health outcomes — The BMJ",
+        "bailiff": {
+          "tier": "PERJURY_OVERREACH",
+          "fuzzy_match_score": 100.0,
+          "credibility_penalty": -10,
+          "meter_delta": -10.0,
+          "verification_strength": 0.4,
+          "rationale": "Quote supports general directional association, but extrapolating 'associated with benefit' into causal 30% mortality proof is severe overreach.",
+          "context_diff": null
+        },
+        "is_admitted": true,
+        "is_struck": false
+      },
+      {
+        "exhibit_id": "P-R1",
+        "side": "prosecution",
+        "round": "cross_exam",
+        "argument": "No randomized controlled trials exist for mortality endpoints, and reverse causation from prior illness confounds cohorts.",
+        "quote": "Existing evidence is almost exclusively observational, and robust randomized controlled trials with long-term mortality endpoints have not been performed.",
+        "source_id": "SRC-2",
+        "source_url": "https://www.bmj.com/content/359/bmj.j5024",
+        "source_title": "Coffee consumption and health: umbrella review of meta-analyses of multiple health outcomes — The BMJ",
+        "bailiff": {
+          "tier": "ADMITTED",
+          "fuzzy_match_score": 100.0,
+          "credibility_penalty": 0,
+          "meter_delta": 11.6,
+          "verification_strength": 0.9,
+          "rationale": "Verbatim quote directly dismantling Defence's causal framing.",
+          "context_diff": null
+        },
+        "is_admitted": true,
+        "is_struck": false
+      },
+      {
+        "exhibit_id": "D-R1",
+        "side": "defence",
+        "round": "cross_exam",
+        "argument": "Consistent inverse associations across half-million-person cohorts still demonstrate meaningful protective correlation at 2-4 cups.",
+        "quote": "Reviews of prospective cohort studies indicate that moderate coffee consumption of two to four cups daily correlates with modest reductions in all-cause and cardiovascular mortality risk, typically between 10% and 17%.",
+        "source_id": "SRC-3",
+        "source_url": "https://en.wikipedia.org/wiki/Health_effects_of_coffee",
+        "source_title": "Health effects of coffee - Wikipedia",
+        "bailiff": {
+          "tier": "ADMITTED",
+          "fuzzy_match_score": 100.0,
+          "credibility_penalty": 0,
+          "meter_delta": 10.6,
+          "verification_strength": 0.65,
+          "rationale": "Fair, non-exaggerated summary of observational correlation.",
+          "context_diff": null
+        },
+        "is_admitted": true,
+        "is_struck": false
+      }
+    ],
+    "credibility": {
+      "prosecution": 100,
+      "defence": 70,
+      "prosecution_strikes": 0,
+      "defence_strikes": 2
+    },
+    "ruling": {
+      "consensus": "UNANIMOUS",
+      "final_verdict": "REFUTED",
+      "avg_confidence": 0.88,
+      "final_meter_score": 6.0,
+      "votes": [
+        {
+          "juror_id": "juror_1",
+          "model_id": "openai/gpt-oss-120b",
+          "model_family": "OpenAI GPT-OSS",
+          "used_fallback": false,
+          "verdict": "REFUTED",
+          "confidence": 0.91,
+          "decisive_exhibit_ids": [
+            "P-1",
+            "P-2",
+            "P-R1"
+          ],
+          "one_line_reasoning": "Both the causal claim ('proved... causes') and the 30% magnitude are refuted; large cohorts are observational and peak at 12-17%."
+        },
+        {
+          "juror_id": "juror_2",
+          "model_id": "qwen/qwen3.8-27b",
+          "model_family": "Alibaba Qwen",
+          "used_fallback": false,
+          "verdict": "REFUTED",
+          "confidence": 0.88,
+          "decisive_exhibit_ids": [
+            "P-1",
+            "P-2"
+          ],
+          "one_line_reasoning": "Observational studies explicitly disclaim causation and report 12%-17% lower hazard rather than a proven 30% causal reduction."
+        },
+        {
+          "juror_id": "juror_3",
+          "model_id": "google/gemma-4-26b-a4b-it:free",
+          "model_family": "Google Gemma",
+          "used_fallback": false,
+          "verdict": "REFUTED",
+          "confidence": 0.85,
+          "decisive_exhibit_ids": [
+            "P-2",
+            "P-R1"
+          ],
+          "one_line_reasoning": "Even Defence's surviving cross-exam exhibit admits only a 10-17% correlation without randomized causal proof."
+        }
+      ],
+      "dissenting_vote": null,
+      "contradiction_summary": null
+    },
+    "meter_score": 6.0,
+    "created_at": 1797998400.0
+  },
+  "events": [
+    {
+      "event": "trial_started",
+      "trial_id": "tr_seed_case_1_coffee_context",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "trial_id": "tr_seed_case_1_coffee_context",
+        "mode": "claim",
+        "input_text": "A major study proved that drinking 4 cups of coffee a day causes a 30% reduction in all-cause mortality.",
+        "meter_score": 50.0,
+        "credibility": {
+          "prosecution": 100,
+          "defence": 100,
+          "prosecution_strikes": 0,
+          "defence_strikes": 0
+        }
+      }
+    },
+    {
+      "event": "phase_update",
+      "trial_id": "tr_seed_case_1_coffee_context",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "phase": "discovery",
+        "message": "Building Discovery Docket from primary sources..."
+      }
+    },
+    {
+      "event": "discovery_ready",
+      "trial_id": "tr_seed_case_1_coffee_context",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "sources": [
+          {
+            "source_id": "SRC-1",
+            "url": "https://jamanetwork.com/journals/jamainternalmedicine/fullarticle/2686145",
+            "title": "Association of Coffee Drinking With Mortality by Genetic Caffeine Metabolism Score — JAMA Internal Medicine",
+            "domain": "jamanetwork.com",
+            "char_count": 754,
+            "fetch_status": "ok",
+            "origin": "web_search"
+          },
+          {
+            "source_id": "SRC-2",
+            "url": "https://www.bmj.com/content/359/bmj.j5024",
+            "title": "Coffee consumption and health: umbrella review of meta-analyses of multiple health outcomes — The BMJ",
+            "domain": "bmj.com",
+            "char_count": 553,
+            "fetch_status": "ok",
+            "origin": "web_search"
+          },
+          {
+            "source_id": "SRC-3",
+            "url": "https://en.wikipedia.org/wiki/Health_effects_of_coffee",
+            "title": "Health effects of coffee - Wikipedia",
+            "domain": "en.wikipedia.org",
+            "char_count": 414,
+            "fetch_status": "ok",
+            "origin": "web_search"
+          }
+        ],
+        "total_chars": 1721
+      }
+    },
+    {
+      "event": "phase_update",
+      "trial_id": "tr_seed_case_1_coffee_context",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "phase": "opening",
+        "message": "Prosecution and Defence filing opening briefs..."
+      }
+    },
+    {
+      "event": "brief_submitted",
+      "trial_id": "tr_seed_case_1_coffee_context",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "side": "prosecution",
+        "round": "opening",
+        "thesis": "The claim doubly misrepresents nutritional epidemiology: cohort studies are strictly observational—never proving causation—and report 12–17% lower hazard, not 30%.",
+        "exhibit_count": 2
+      }
+    },
+    {
+      "event": "brief_submitted",
+      "trial_id": "tr_seed_case_1_coffee_context",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "side": "defence",
+        "round": "opening",
+        "thesis": "Large prospective cohorts and umbrella meta-analyses consistently link 3–4 daily cups of coffee with lower all-cause mortality.",
+        "exhibit_count": 2
+      }
+    },
+    {
+      "event": "phase_update",
+      "trial_id": "tr_seed_case_1_coffee_context",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "phase": "bailiff",
+        "round": "opening",
+        "message": "Bailiff auditing opening exhibits..."
+      }
+    },
+    {
+      "event": "exhibit_admitted",
+      "trial_id": "tr_seed_case_1_coffee_context",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "exhibit": {
+          "exhibit_id": "P-1",
+          "side": "prosecution",
+          "round": "opening",
+          "argument": "The landmark UK Biobank study explicitly disclaims causality and found a 12% lower hazard—not a proven 30% causal drop.",
+          "quote": "However, because this was an observational cohort study rather than a randomized trial, causality cannot be established and residual confounding cannot be ruled out.",
+          "source_id": "SRC-1",
+          "source_url": "https://jamanetwork.com/journals/jamainternalmedicine/fullarticle/2686145",
+          "source_title": "Association of Coffee Drinking With Mortality by Genetic Caffeine Metabolism Score — JAMA Internal Medicine",
+          "bailiff": {
+            "tier": "ADMITTED",
+            "fuzzy_match_score": 100.0,
+            "credibility_penalty": 0,
+            "meter_delta": 11.8,
+            "verification_strength": 0.95,
+            "rationale": "Exact verbatim methodology caveat confirmed in SRC-1.",
+            "context_diff": null
+          },
+          "is_admitted": true,
+          "is_struck": false
+        },
+        "meter_score": 38.2,
+        "credibility": {
+          "prosecution": 100,
+          "defence": 100,
+          "prosecution_strikes": 0,
+          "defence_strikes": 0
+        }
+      }
+    },
+    {
+      "event": "objection_strike",
+      "trial_id": "tr_seed_case_1_coffee_context",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "exhibit": {
+          "exhibit_id": "D-1",
+          "side": "defence",
+          "round": "opening",
+          "argument": "JAMA's 498,134-person study proves drinking 4 to 5 cups daily causally cuts human mortality.",
+          "quote": "Participants drinking 4 to 5 cups of coffee per day had a 12% lower hazard ratio for all-cause mortality (HR 0.88; 95% CI, 0.83-0.93) compared with non-coffee drinkers.",
+          "source_id": "SRC-1",
+          "source_url": "https://jamanetwork.com/journals/jamainternalmedicine/fullarticle/2686145",
+          "source_title": "Association of Coffee Drinking With Mortality by Genetic Caffeine Metabolism Score — JAMA Internal Medicine",
+          "bailiff": {
+            "tier": "PERJURY_CONTEXT_AMPUTATION",
+            "fuzzy_match_score": 100.0,
+            "credibility_penalty": -20,
+            "meter_delta": -12.0,
+            "verification_strength": 0.2,
+            "rationale": "Counsel excised the very next sentence explicitly stating observational data cannot establish causality.",
+            "context_diff": {
+              "window_text": "In this prospective cohort study of 498,134 UK Biobank participants aged 38 to 73 years followed over 10 years, inverse associations with all-cause mortality were observed across coffee intake strata. Participants drinking 4 to 5 cups of coffee per day had a 12% lower hazard ratio for all-cause mortality (HR 0.88; 95% CI, 0.83-0.93) compared with non-coffee drinkers. However, because this was an observational cohort study rather than a randomized trial, causality cannot be established and residual confounding cannot be ruled out. Adjusted models controlled for smoking status, body mass index, physical activity, and self-reported health, yet healthy-user bias may partially account for differences between habitual coffee consumers and abstainers.",
+              "quote_start": 201,
+              "quote_end": 369,
+              "omitted_sentence": "However, because this was an observational cohort study rather than a randomized trial, causality cannot be established and residual confounding cannot be ruled out.",
+              "omitted_start": 370,
+              "omitted_end": 535,
+              "contradiction_reason": "Directly refutes Defence's claim that the study proved a causal reduction in mortality."
+            }
+          },
+          "is_admitted": false,
+          "is_struck": true
+        },
+        "meter_score": 26.2,
+        "credibility": {
+          "prosecution": 100,
+          "defence": 80,
+          "prosecution_strikes": 0,
+          "defence_strikes": 1
+        }
+      }
+    },
+    {
+      "event": "exhibit_admitted",
+      "trial_id": "tr_seed_case_1_coffee_context",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "exhibit": {
+          "exhibit_id": "P-2",
+          "side": "prosecution",
+          "round": "opening",
+          "argument": "The BMJ umbrella review of 201 meta-analyses peaked at ~17% observational risk difference, refuting the exaggerated 30% figure.",
+          "quote": "The largest relative risk reduction in all-cause mortality was seen at three to four cups a day compared with no coffee (relative risk 0.83, 95% CI 0.83 to 0.88), corresponding to roughly a 17% lower observed risk rather than 30%.",
+          "source_id": "SRC-2",
+          "source_url": "https://www.bmj.com/content/359/bmj.j5024",
+          "source_title": "Coffee consumption and health: umbrella review of meta-analyses of multiple health outcomes — The BMJ",
+          "bailiff": {
+            "tier": "ADMITTED",
+            "fuzzy_match_score": 100.0,
+            "credibility_penalty": 0,
+            "meter_delta": 11.68,
+            "verification_strength": 0.92,
+            "rationale": "Verbatim quote accurately reflects the umbrella review's peak effect size.",
+            "context_diff": null
+          },
+          "is_admitted": true,
+          "is_struck": false
+        },
+        "meter_score": 14.5,
+        "credibility": {
+          "prosecution": 100,
+          "defence": 80,
+          "prosecution_strikes": 0,
+          "defence_strikes": 1
+        }
+      }
+    },
+    {
+      "event": "objection_strike",
+      "trial_id": "tr_seed_case_1_coffee_context",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "exhibit": {
+          "exhibit_id": "D-2",
+          "side": "defence",
+          "round": "opening",
+          "argument": "Across 201 meta-analyses, clinical science conclusively proved coffee prevents all-cause death by nearly a third.",
+          "quote": "Across 201 meta-analyses of observational research and 17 meta-analyses of interventional studies, coffee consumption was more often associated with benefit than harm.",
+          "source_id": "SRC-2",
+          "source_url": "https://www.bmj.com/content/359/bmj.j5024",
+          "source_title": "Coffee consumption and health: umbrella review of meta-analyses of multiple health outcomes — The BMJ",
+          "bailiff": {
+            "tier": "PERJURY_OVERREACH",
+            "fuzzy_match_score": 100.0,
+            "credibility_penalty": -10,
+            "meter_delta": -10.0,
+            "verification_strength": 0.4,
+            "rationale": "Quote supports general directional association, but extrapolating 'associated with benefit' into causal 30% mortality proof is severe overreach.",
+            "context_diff": null
+          },
+          "is_admitted": true,
+          "is_struck": false
+        },
+        "meter_score": 5.0,
+        "credibility": {
+          "prosecution": 100,
+          "defence": 70,
+          "prosecution_strikes": 0,
+          "defence_strikes": 2
+        }
+      }
+    },
+    {
+      "event": "phase_update",
+      "trial_id": "tr_seed_case_1_coffee_context",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "phase": "cross_exam",
+        "message": "Counsels conducting cross-examination rebuttals..."
+      }
+    },
+    {
+      "event": "brief_submitted",
+      "trial_id": "tr_seed_case_1_coffee_context",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "side": "prosecution",
+        "round": "cross_exam",
+        "thesis": "Defence was caught amputating JAMA's explicit non-causality disclaimer and inflating a 17% observational RR into a 30% causal cure.",
+        "exhibit_count": 1
+      }
+    },
+    {
+      "event": "brief_submitted",
+      "trial_id": "tr_seed_case_1_coffee_context",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "side": "defence",
+        "round": "cross_exam",
+        "thesis": "While causal language goes beyond cohort design, the underlying inverse mortality association at 3–4 cups/day is reproducible.",
+        "exhibit_count": 1
+      }
+    },
+    {
+      "event": "phase_update",
+      "trial_id": "tr_seed_case_1_coffee_context",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "phase": "bailiff",
+        "round": "cross_exam",
+        "message": "Bailiff auditing cross-examination exhibits..."
+      }
+    },
+    {
+      "event": "exhibit_admitted",
+      "trial_id": "tr_seed_case_1_coffee_context",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "exhibit": {
+          "exhibit_id": "P-R1",
+          "side": "prosecution",
+          "round": "cross_exam",
+          "argument": "No randomized controlled trials exist for mortality endpoints, and reverse causation from prior illness confounds cohorts.",
+          "quote": "Existing evidence is almost exclusively observational, and robust randomized controlled trials with long-term mortality endpoints have not been performed.",
+          "source_id": "SRC-2",
+          "source_url": "https://www.bmj.com/content/359/bmj.j5024",
+          "source_title": "Coffee consumption and health: umbrella review of meta-analyses of multiple health outcomes — The BMJ",
+          "bailiff": {
+            "tier": "ADMITTED",
+            "fuzzy_match_score": 100.0,
+            "credibility_penalty": 0,
+            "meter_delta": 11.6,
+            "verification_strength": 0.9,
+            "rationale": "Verbatim quote directly dismantling Defence's causal framing.",
+            "context_diff": null
+          },
+          "is_admitted": true,
+          "is_struck": false
+        },
+        "meter_score": 5.0,
+        "credibility": {
+          "prosecution": 100,
+          "defence": 70,
+          "prosecution_strikes": 0,
+          "defence_strikes": 2
+        }
+      }
+    },
+    {
+      "event": "exhibit_admitted",
+      "trial_id": "tr_seed_case_1_coffee_context",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "exhibit": {
+          "exhibit_id": "D-R1",
+          "side": "defence",
+          "round": "cross_exam",
+          "argument": "Consistent inverse associations across half-million-person cohorts still demonstrate meaningful protective correlation at 2-4 cups.",
+          "quote": "Reviews of prospective cohort studies indicate that moderate coffee consumption of two to four cups daily correlates with modest reductions in all-cause and cardiovascular mortality risk, typically between 10% and 17%.",
+          "source_id": "SRC-3",
+          "source_url": "https://en.wikipedia.org/wiki/Health_effects_of_coffee",
+          "source_title": "Health effects of coffee - Wikipedia",
+          "bailiff": {
+            "tier": "ADMITTED",
+            "fuzzy_match_score": 100.0,
+            "credibility_penalty": 0,
+            "meter_delta": 10.6,
+            "verification_strength": 0.65,
+            "rationale": "Fair, non-exaggerated summary of observational correlation.",
+            "context_diff": null
+          },
+          "is_admitted": true,
+          "is_struck": false
+        },
+        "meter_score": 15.6,
+        "credibility": {
+          "prosecution": 100,
+          "defence": 70,
+          "prosecution_strikes": 0,
+          "defence_strikes": 2
+        }
+      }
+    },
+    {
+      "event": "phase_update",
+      "trial_id": "tr_seed_case_1_coffee_context",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "phase": "deliberation",
+        "message": "Blind 3-model jury deliberating on surviving evidence..."
+      }
+    },
+    {
+      "event": "juror_voted",
+      "trial_id": "tr_seed_case_1_coffee_context",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "vote": {
+          "juror_id": "juror_1",
+          "model_id": "openai/gpt-oss-120b",
+          "model_family": "OpenAI GPT-OSS",
+          "used_fallback": false,
+          "verdict": "REFUTED",
+          "confidence": 0.91,
+          "decisive_exhibit_ids": [
+            "P-1",
+            "P-2",
+            "P-R1"
+          ],
+          "one_line_reasoning": "Both the causal claim ('proved... causes') and the 30% magnitude are refuted; large cohorts are observational and peak at 12-17%."
+        }
+      }
+    },
+    {
+      "event": "juror_voted",
+      "trial_id": "tr_seed_case_1_coffee_context",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "vote": {
+          "juror_id": "juror_2",
+          "model_id": "qwen/qwen3.8-27b",
+          "model_family": "Alibaba Qwen",
+          "used_fallback": false,
+          "verdict": "REFUTED",
+          "confidence": 0.88,
+          "decisive_exhibit_ids": [
+            "P-1",
+            "P-2"
+          ],
+          "one_line_reasoning": "Observational studies explicitly disclaim causation and report 12%-17% lower hazard rather than a proven 30% causal reduction."
+        }
+      }
+    },
+    {
+      "event": "juror_voted",
+      "trial_id": "tr_seed_case_1_coffee_context",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "vote": {
+          "juror_id": "juror_3",
+          "model_id": "google/gemma-4-26b-a4b-it:free",
+          "model_family": "Google Gemma",
+          "used_fallback": false,
+          "verdict": "REFUTED",
+          "confidence": 0.85,
+          "decisive_exhibit_ids": [
+            "P-2",
+            "P-R1"
+          ],
+          "one_line_reasoning": "Even Defence's surviving cross-exam exhibit admits only a 10-17% correlation without randomized causal proof."
+        }
+      }
+    },
+    {
+      "event": "verdict_reached",
+      "trial_id": "tr_seed_case_1_coffee_context",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "ruling": {
+          "consensus": "UNANIMOUS",
+          "final_verdict": "REFUTED",
+          "avg_confidence": 0.88,
+          "final_meter_score": 6.0,
+          "votes": [
+            {
+              "juror_id": "juror_1",
+              "model_id": "openai/gpt-oss-120b",
+              "model_family": "OpenAI GPT-OSS",
+              "used_fallback": false,
+              "verdict": "REFUTED",
+              "confidence": 0.91,
+              "decisive_exhibit_ids": [
+                "P-1",
+                "P-2",
+                "P-R1"
+              ],
+              "one_line_reasoning": "Both the causal claim ('proved... causes') and the 30% magnitude are refuted; large cohorts are observational and peak at 12-17%."
+            },
+            {
+              "juror_id": "juror_2",
+              "model_id": "qwen/qwen3.8-27b",
+              "model_family": "Alibaba Qwen",
+              "used_fallback": false,
+              "verdict": "REFUTED",
+              "confidence": 0.88,
+              "decisive_exhibit_ids": [
+                "P-1",
+                "P-2"
+              ],
+              "one_line_reasoning": "Observational studies explicitly disclaim causation and report 12%-17% lower hazard rather than a proven 30% causal reduction."
+            },
+            {
+              "juror_id": "juror_3",
+              "model_id": "google/gemma-4-26b-a4b-it:free",
+              "model_family": "Google Gemma",
+              "used_fallback": false,
+              "verdict": "REFUTED",
+              "confidence": 0.85,
+              "decisive_exhibit_ids": [
+                "P-2",
+                "P-R1"
+              ],
+              "one_line_reasoning": "Even Defence's surviving cross-exam exhibit admits only a 10-17% correlation without randomized causal proof."
+            }
+          ],
+          "dissenting_vote": null,
+          "contradiction_summary": null
+        },
+        "credibility": {
+          "prosecution": 100,
+          "defence": 70,
+          "prosecution_strikes": 0,
+          "defence_strikes": 2
+        },
+        "total_duration_ms": 7840
+      }
+    }
+  ]
+}

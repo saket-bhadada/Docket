@@ -1,0 +1,211 @@
+{
+  "info": {
+    "_postman_id": "4e6f5c1a-7b2d-4a9c-9f0e-1d2c3b4a5e6f",
+    "name": "PERJURY — Phase 1 Verification Suite",
+    "description": "Ready-to-run Postman collection for testing PERJURY Phase 1 (Config & Model Roster, Discovery Docket, Unified Async LLM Client with Fallbacks & Repair, Frozen Pydantic v2 Contracts, and SSE Wire Streaming).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health & Role-Model Roster",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "health"]
+        },
+        "description": "Checks server status, which API keys are configured in backend/.env, tuning constants, and the full ROLE_MODELS fallback chain."
+      }
+    },
+    {
+      "name": "2A. Discovery Docket — Offline Mock (No Keys Needed)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"query\": \"Drinking 4 cups of coffee a day reduces all-cause mortality\",\n  \"extra_urls\": [],\n  \"max_sources\": 6,\n  \"simulate_mock\": true\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/phase1/discovery",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "phase1", "discovery"]
+        },
+        "description": "Exercises all 4 DiscoveryService code paths deterministically offline: HTML extraction (ok), zero-hop Tavily raw_content (ok), HTTP 403 paywall classification (paywalled), and upstream timeout classification (timeout)."
+      }
+    },
+    {
+      "name": "2B. Discovery Docket — Live URL Extraction (No API Keys Needed)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"query\": \"Coffee and mortality\",\n  \"extra_urls\": [\n    \"https://en.wikipedia.org/wiki/Health_effects_of_coffee\"\n  ],\n  \"max_sources\": 3,\n  \"simulate_mock\": false\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/phase1/discovery",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "phase1", "discovery"]
+        },
+        "description": "Fetches real live web URLs via httpx + trafilatura (with Jina Reader r.jina.ai fallback) and builds a normalized Discovery Docket + lawyer prompt preview—even before TAVILY_API_KEY is added."
+      }
+    },
+    {
+      "name": "2C. Discovery Docket — Live Tavily Dual-Query Search (Requires TAVILY_API_KEY)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"query\": \"Drinking 4 cups of coffee a day reduces all-cause mortality\",\n  \"extra_urls\": [],\n  \"max_sources\": 6,\n  \"simulate_mock\": false\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/phase1/discovery",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "phase1", "discovery"]
+        },
+        "description": "Runs parallel complementary Tavily searches + full-text extraction once TAVILY_API_KEY is set in backend/.env."
+      }
+    },
+    {
+      "name": "3A. LLM Client — Mock 429 Fallback + 1-Shot JSON Repair (No Keys Needed)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"role\": \"juror_1\",\n  \"system_prompt\": \"You are an impartial fact-checking probe.\",\n  \"user_prompt\": \"Claim: Pure water boils at 100 degrees Celsius at 1 atm.\",\n  \"temperature\": 0.2,\n  \"max_tokens\": 400,\n  \"simulate_mock\": true,\n  \"simulate_primary_429\": true,\n  \"simulate_repair_pass\": true\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/phase1/llm",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "phase1", "llm"]
+        },
+        "description": "Demonstrates primary model (openai/gpt-oss-120b) hitting HTTP 429, automatic fallback to model #2 (openai/gpt-oss-20b) with used_fallback=true, fence stripping, and 1-shot JSON validation repair (provider_invocations=3)."
+      }
+    },
+    {
+      "name": "3B. LLM Client — Live Role Call (Requires GROQ_API_KEY / OPENROUTER_API_KEY)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"role\": \"juror_1\",\n  \"system_prompt\": \"You are an impartial fact-checking probe. Assess the user's claim concisely.\",\n  \"user_prompt\": \"Claim: Pure water boils at 100 degrees Celsius at standard sea-level atmospheric pressure (1 atm).\",\n  \"temperature\": 0.2,\n  \"max_tokens\": 500,\n  \"simulate_mock\": false\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/phase1/llm",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "phase1", "llm"]
+        },
+        "description": "Calls live Groq/OpenRouter models (try role: juror_1, juror_2, juror_3, lawyer, bailiff, or baseline)."
+      }
+    },
+    {
+      "name": "4A. Frozen Contract Validation — Valid TrialRequest (200 OK)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"mode\": \"claim\",\n  \"input_text\": \"Drinking 4 cups of coffee a day reduces all-cause mortality\",\n  \"cached_case_id\": null\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/phase1/contracts/validate",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "phase1", "contracts", "validate"]
+        }
+      }
+    },
+    {
+      "name": "4B. Frozen Contract Validation — Invalid Payload (422 Error)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"mode\": \"invalid_mode\",\n  \"input_text\": \"\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/phase1/contracts/validate",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "phase1", "contracts", "validate"]
+        },
+        "description": "Demonstrates strict Pydantic v2 rejection when enum values or field constraints are violated."
+      }
+    },
+    {
+      "name": "5. Courtroom SSE Wire Stream Demo",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "text/event-stream"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/phase1/sse-stream?trial_id=trial-postman-01&delay_ms=400",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "phase1", "sse-stream"],
+          "query": [
+            {
+              "key": "trial_id",
+              "value": "trial-postman-01"
+            },
+            {
+              "key": "delay_ms",
+              "value": "400"
+            }
+          ]
+        },
+        "description": "Streams 4 real Server-Sent Events (docket_ready -> exhibit_admitted -> exhibit_struck -> jury_ruling) formatted via SSEEvent.to_sse_wire()."
+      }
+    }
+  ]
+}

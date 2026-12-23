@@ -1,0 +1,144 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --court-bg: #090b10;
+  --court-panel: #111520;
+  --court-elevated: #161c2a;
+  --court-border: #1f2636;
+  --court-prosecution: #ef4444;
+  --court-defence: #10b981;
+  --court-gold: #f59e0b;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--court-bg);
+    color: #f1f5f9;
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+  }
+}
+
+/* Subtle forensic courtroom grid backdrop */
+.courtroom-backdrop {
+  background-color: var(--court-bg);
+  background-image:
+    radial-gradient(circle at 18% 0%, rgba(239, 68, 68, 0.07), transparent 36%),
+    radial-gradient(circle at 82% 0%, rgba(16, 185, 129, 0.07), transparent 36%),
+    linear-gradient(rgba(31, 38, 54, 0.24) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(31, 38, 54, 0.24) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+}
+
+/* Dramatic OBJECTION! rubber-stamp slam animation */
+@keyframes objectionSlam {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -28px) scale(1.38) rotate(-6deg);
+  }
+  45% {
+    opacity: 1;
+    transform: translate(-50%, 2px) scale(0.96) rotate(-1.5deg);
+  }
+  70% {
+    transform: translate(-50%, -1px) scale(1.02) rotate(-2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1) rotate(-1.5deg);
+  }
+}
+
+@keyframes crimsonPulseBorder {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45), 0 18px 48px rgba(0, 0, 0, 0.75);
+  }
+  50% {
+    box-shadow: 0 0 28px 4px rgba(239, 68, 68, 0.35), 0 18px 48px rgba(0, 0, 0, 0.75);
+  }
+}
+
+.animate-objection-slam {
+  animation:
+    objectionSlam 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    crimsonPulseBorder 1.25s ease-in-out infinite;
+}
+
+/* Slide-out Context Diff forensic drawer */
+@keyframes drawerSlideLeft {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-drawer-slide {
+  animation: drawerSlideLeft 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Live exhibit card arrival */
+@keyframes exhibitCardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-exhibit-enter {
+  animation: exhibitCardEnter 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Diagonal STRUCK rubber-stamp watermark */
+.struck-stamp-badge {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.35);
+}
+
+/* Context Diff inline forensic spans */
+.diff-span-quote {
+  background-color: rgba(245, 158, 11, 0.18);
+  border-bottom: 2px solid rgba(245, 158, 11, 0.75);
+  color: #fde68a;
+  padding: 1px 3px;
+  border-radius: 3px;
+}
+
+.diff-span-omitted {
+  background-color: rgba(239, 68, 68, 0.26);
+  border-bottom: 2px solid #ef4444;
+  color: #fecaca;
+  padding: 1px 3px;
+  border-radius: 3px;
+  font-weight: 600;
+}
+
+/* Refined dark scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #090b10;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1f2636;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #2f3a52;
+}

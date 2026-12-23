@@ -1,0 +1,704 @@
+{
+  "meta": {
+    "case_id": "case_2_great_wall",
+    "title": "Great Wall Visible from the Moon",
+    "subtitle": "Classic spaceflight myth tested against NASA & Apollo astronaut records",
+    "mode": "claim",
+    "highlight_badge": "Fabricated Myth Refuted",
+    "input_text": "The Great Wall of China is the only man-made structure visible to the naked eye from the Moon.",
+    "verdict_preview": "REFUTED"
+  },
+  "stored_trial": {
+    "trial_id": "tr_seed_case_2_great_wall",
+    "mode": "claim",
+    "input_text": "The Great Wall of China is the only man-made structure visible to the naked eye from the Moon.",
+    "sources": [
+      {
+        "source_id": "SRC-1",
+        "url": "https://www.nasa.gov/vision/space/workinginspace/great_wall.html",
+        "title": "China's Wall Less Great in View from Space — NASA",
+        "domain": "nasa.gov",
+        "char_count": 657,
+        "fetch_status": "ok",
+        "origin": "web_search"
+      },
+      {
+        "source_id": "SRC-2",
+        "url": "https://en.wikipedia.org/wiki/Artificial_structures_visible_from_space",
+        "title": "Artificial structures visible from space - Wikipedia",
+        "domain": "en.wikipedia.org",
+        "char_count": 633,
+        "fetch_status": "ok",
+        "origin": "web_search"
+      }
+    ],
+    "exhibits": [
+      {
+        "exhibit_id": "P-1",
+        "side": "prosecution",
+        "round": "opening",
+        "argument": "NASA explicitly states zero human-made structures are visible to the naked eye from Lunar distance.",
+        "quote": "In fact, no human-made structure on Earth is visible to the unaided human eye from Lunar distance, roughly 384,400 kilometers away.",
+        "source_id": "SRC-1",
+        "source_url": "https://www.nasa.gov/vision/space/workinginspace/great_wall.html",
+        "source_title": "China's Wall Less Great in View from Space — NASA",
+        "bailiff": {
+          "tier": "ADMITTED",
+          "fuzzy_match_score": 100.0,
+          "credibility_penalty": 0,
+          "meter_delta": 11.92,
+          "verification_strength": 0.98,
+          "rationale": "Exact verbatim NASA confirmation.",
+          "context_diff": null
+        },
+        "is_admitted": true,
+        "is_struck": false
+      },
+      {
+        "exhibit_id": "D-1",
+        "side": "defence",
+        "round": "opening",
+        "argument": "Apollo 11 transcripts verify that the Great Wall stood out clearly from the lunar surface.",
+        "quote": "Apollo 11 astronauts photographed and confirmed the Great Wall of China was clearly visible to the naked eye from Tranquility Base.",
+        "source_id": "SRC-1",
+        "source_url": "https://www.nasa.gov/vision/space/workinginspace/great_wall.html",
+        "source_title": "China's Wall Less Great in View from Space — NASA",
+        "bailiff": {
+          "tier": "PERJURY_FABRICATED",
+          "fuzzy_match_score": 52.49,
+          "credibility_penalty": -25,
+          "meter_delta": -15.0,
+          "verification_strength": 0.0,
+          "rationale": "Quote does not exist in SRC-1 (fuzzy match < 82% threshold); SRC-1 states the exact opposite about Apollo astronauts.",
+          "context_diff": null
+        },
+        "is_admitted": false,
+        "is_struck": true
+      },
+      {
+        "exhibit_id": "P-2",
+        "side": "prosecution",
+        "round": "opening",
+        "argument": "Optical physics proves seeing a 5–9 meter wall from the Moon requires 17,000x human visual acuity.",
+        "quote": "At a width of roughly 5 to 9 meters, resolving the Great Wall from the Moon would require visual acuity approximately 17,000 times sharper than normal 20/20 human vision.",
+        "source_id": "SRC-2",
+        "source_url": "https://en.wikipedia.org/wiki/Artificial_structures_visible_from_space",
+        "source_title": "Artificial structures visible from space - Wikipedia",
+        "bailiff": {
+          "tier": "ADMITTED",
+          "fuzzy_match_score": 100.0,
+          "credibility_penalty": 0,
+          "meter_delta": 11.76,
+          "verification_strength": 0.94,
+          "rationale": "Verbatim optical resolution proof confirmed in SRC-2.",
+          "context_diff": null
+        },
+        "is_admitted": true,
+        "is_struck": false
+      },
+      {
+        "exhibit_id": "D-2",
+        "side": "defence",
+        "round": "opening",
+        "argument": "Under ideal lighting, orbital observers have occasionally discerned portions of the wall.",
+        "quote": "Even from low-Earth orbit at altitudes of 160 to 400 kilometers, the Great Wall is barely discernible under ideal lighting and weather conditions",
+        "source_id": "SRC-1",
+        "source_url": "https://www.nasa.gov/vision/space/workinginspace/great_wall.html",
+        "source_title": "China's Wall Less Great in View from Space — NASA",
+        "bailiff": {
+          "tier": "PERJURY_OVERREACH",
+          "fuzzy_match_score": 100.0,
+          "credibility_penalty": -10,
+          "meter_delta": -10.0,
+          "verification_strength": 0.35,
+          "rationale": "Quote applies strictly to low-Earth orbit (160–400 km) while emphasising it is 'barely discernible', not the Moon (384,400 km).",
+          "context_diff": null
+        },
+        "is_admitted": true,
+        "is_struck": false
+      },
+      {
+        "exhibit_id": "P-R1",
+        "side": "prosecution",
+        "round": "cross_exam",
+        "argument": "Even from low-Earth orbit, highways, cities, and airports are far easier to see—refuting 'the only man-made structure' premise too.",
+        "quote": "Conversely, from low-Earth orbit—not the Moon—many human structures such as highways, airports, dams, cities at night, and the greenhouses of Almeria are visible.",
+        "source_id": "SRC-2",
+        "source_url": "https://en.wikipedia.org/wiki/Artificial_structures_visible_from_space",
+        "source_title": "Artificial structures visible from space - Wikipedia",
+        "bailiff": {
+          "tier": "ADMITTED",
+          "fuzzy_match_score": 100.0,
+          "credibility_penalty": 0,
+          "meter_delta": 11.64,
+          "verification_strength": 0.91,
+          "rationale": "Verbatim quote refuting both halves of the myth.",
+          "context_diff": null
+        },
+        "is_admitted": true,
+        "is_struck": false
+      },
+      {
+        "exhibit_id": "D-R1",
+        "side": "defence",
+        "round": "cross_exam",
+        "argument": "The claim originated as a pre-spaceflight popular belief long before orbital imagery clarified human visibility limits.",
+        "quote": "The claim that the Great Wall of China is visible from the Moon originated decades before spaceflight in 1932 Ripley's Believe It or Not! cartoons.",
+        "source_id": "SRC-2",
+        "source_url": "https://en.wikipedia.org/wiki/Artificial_structures_visible_from_space",
+        "source_title": "Artificial structures visible from space - Wikipedia",
+        "bailiff": {
+          "tier": "ADMITTED",
+          "fuzzy_match_score": 100.0,
+          "credibility_penalty": 0,
+          "meter_delta": 10.2,
+          "verification_strength": 0.55,
+          "rationale": "Accurate historical context quote.",
+          "context_diff": null
+        },
+        "is_admitted": true,
+        "is_struck": false
+      }
+    ],
+    "credibility": {
+      "prosecution": 100,
+      "defence": 65,
+      "prosecution_strikes": 0,
+      "defence_strikes": 2
+    },
+    "ruling": {
+      "consensus": "UNANIMOUS",
+      "final_verdict": "REFUTED",
+      "avg_confidence": 0.96,
+      "final_meter_score": 2.0,
+      "votes": [
+        {
+          "juror_id": "juror_1",
+          "model_id": "openai/gpt-oss-120b",
+          "model_family": "OpenAI GPT-OSS",
+          "used_fallback": false,
+          "verdict": "REFUTED",
+          "confidence": 0.97,
+          "decisive_exhibit_ids": [
+            "P-1",
+            "P-2",
+            "P-R1"
+          ],
+          "one_line_reasoning": "NASA, Apollo astronaut testimony, and basic angular-resolution physics (17,000x 20/20 acuity required) conclusively refute lunar visibility."
+        },
+        {
+          "juror_id": "juror_2",
+          "model_id": "qwen/qwen3.8-27b",
+          "model_family": "Alibaba Qwen",
+          "used_fallback": false,
+          "verdict": "REFUTED",
+          "confidence": 0.96,
+          "decisive_exhibit_ids": [
+            "P-1",
+            "P-2"
+          ],
+          "one_line_reasoning": "No human-built object is visible to the naked eye from 384,400 km away on the Moon; the 1932 pre-spaceflight myth is false."
+        },
+        {
+          "juror_id": "juror_3",
+          "model_id": "google/gemma-4-26b-a4b-it:free",
+          "model_family": "Google Gemma",
+          "used_fallback": false,
+          "verdict": "REFUTED",
+          "confidence": 0.95,
+          "decisive_exhibit_ids": [
+            "P-1",
+            "P-R1"
+          ],
+          "one_line_reasoning": "Refuted on both counts: invisible from the Moon, and even in low-Earth orbit many other structures are far more visible."
+        }
+      ],
+      "dissenting_vote": null,
+      "contradiction_summary": null
+    },
+    "meter_score": 2.0,
+    "created_at": 1797998400.0
+  },
+  "events": [
+    {
+      "event": "trial_started",
+      "trial_id": "tr_seed_case_2_great_wall",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "trial_id": "tr_seed_case_2_great_wall",
+        "mode": "claim",
+        "input_text": "The Great Wall of China is the only man-made structure visible to the naked eye from the Moon.",
+        "meter_score": 50.0,
+        "credibility": {
+          "prosecution": 100,
+          "defence": 100,
+          "prosecution_strikes": 0,
+          "defence_strikes": 0
+        }
+      }
+    },
+    {
+      "event": "phase_update",
+      "trial_id": "tr_seed_case_2_great_wall",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "phase": "discovery",
+        "message": "Building Discovery Docket from primary sources..."
+      }
+    },
+    {
+      "event": "discovery_ready",
+      "trial_id": "tr_seed_case_2_great_wall",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "sources": [
+          {
+            "source_id": "SRC-1",
+            "url": "https://www.nasa.gov/vision/space/workinginspace/great_wall.html",
+            "title": "China's Wall Less Great in View from Space — NASA",
+            "domain": "nasa.gov",
+            "char_count": 657,
+            "fetch_status": "ok",
+            "origin": "web_search"
+          },
+          {
+            "source_id": "SRC-2",
+            "url": "https://en.wikipedia.org/wiki/Artificial_structures_visible_from_space",
+            "title": "Artificial structures visible from space - Wikipedia",
+            "domain": "en.wikipedia.org",
+            "char_count": 633,
+            "fetch_status": "ok",
+            "origin": "web_search"
+          }
+        ],
+        "total_chars": 1290
+      }
+    },
+    {
+      "event": "phase_update",
+      "trial_id": "tr_seed_case_2_great_wall",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "phase": "opening",
+        "message": "Prosecution and Defence filing opening briefs..."
+      }
+    },
+    {
+      "event": "brief_submitted",
+      "trial_id": "tr_seed_case_2_great_wall",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "side": "prosecution",
+        "round": "opening",
+        "thesis": "A pre-spaceflight 1932 myth contradicted by NASA, Apollo astronauts, Shenzhou 5 astronaut Yang Liwei, and human optical physics.",
+        "exhibit_count": 2
+      }
+    },
+    {
+      "event": "brief_submitted",
+      "trial_id": "tr_seed_case_2_great_wall",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "side": "defence",
+        "round": "opening",
+        "thesis": "Segments of the Great Wall have been spotted under specialized orbital lighting conditions.",
+        "exhibit_count": 2
+      }
+    },
+    {
+      "event": "phase_update",
+      "trial_id": "tr_seed_case_2_great_wall",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "phase": "bailiff",
+        "round": "opening",
+        "message": "Bailiff auditing opening exhibits..."
+      }
+    },
+    {
+      "event": "exhibit_admitted",
+      "trial_id": "tr_seed_case_2_great_wall",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "exhibit": {
+          "exhibit_id": "P-1",
+          "side": "prosecution",
+          "round": "opening",
+          "argument": "NASA explicitly states zero human-made structures are visible to the naked eye from Lunar distance.",
+          "quote": "In fact, no human-made structure on Earth is visible to the unaided human eye from Lunar distance, roughly 384,400 kilometers away.",
+          "source_id": "SRC-1",
+          "source_url": "https://www.nasa.gov/vision/space/workinginspace/great_wall.html",
+          "source_title": "China's Wall Less Great in View from Space — NASA",
+          "bailiff": {
+            "tier": "ADMITTED",
+            "fuzzy_match_score": 100.0,
+            "credibility_penalty": 0,
+            "meter_delta": 11.92,
+            "verification_strength": 0.98,
+            "rationale": "Exact verbatim NASA confirmation.",
+            "context_diff": null
+          },
+          "is_admitted": true,
+          "is_struck": false
+        },
+        "meter_score": 38.1,
+        "credibility": {
+          "prosecution": 100,
+          "defence": 100,
+          "prosecution_strikes": 0,
+          "defence_strikes": 0
+        }
+      }
+    },
+    {
+      "event": "objection_strike",
+      "trial_id": "tr_seed_case_2_great_wall",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "exhibit": {
+          "exhibit_id": "D-1",
+          "side": "defence",
+          "round": "opening",
+          "argument": "Apollo 11 transcripts verify that the Great Wall stood out clearly from the lunar surface.",
+          "quote": "Apollo 11 astronauts photographed and confirmed the Great Wall of China was clearly visible to the naked eye from Tranquility Base.",
+          "source_id": "SRC-1",
+          "source_url": "https://www.nasa.gov/vision/space/workinginspace/great_wall.html",
+          "source_title": "China's Wall Less Great in View from Space — NASA",
+          "bailiff": {
+            "tier": "PERJURY_FABRICATED",
+            "fuzzy_match_score": 52.49,
+            "credibility_penalty": -25,
+            "meter_delta": -15.0,
+            "verification_strength": 0.0,
+            "rationale": "Quote does not exist in SRC-1 (fuzzy match < 82% threshold); SRC-1 states the exact opposite about Apollo astronauts.",
+            "context_diff": null
+          },
+          "is_admitted": false,
+          "is_struck": true
+        },
+        "meter_score": 23.1,
+        "credibility": {
+          "prosecution": 100,
+          "defence": 75,
+          "prosecution_strikes": 0,
+          "defence_strikes": 1
+        }
+      }
+    },
+    {
+      "event": "exhibit_admitted",
+      "trial_id": "tr_seed_case_2_great_wall",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "exhibit": {
+          "exhibit_id": "P-2",
+          "side": "prosecution",
+          "round": "opening",
+          "argument": "Optical physics proves seeing a 5–9 meter wall from the Moon requires 17,000x human visual acuity.",
+          "quote": "At a width of roughly 5 to 9 meters, resolving the Great Wall from the Moon would require visual acuity approximately 17,000 times sharper than normal 20/20 human vision.",
+          "source_id": "SRC-2",
+          "source_url": "https://en.wikipedia.org/wiki/Artificial_structures_visible_from_space",
+          "source_title": "Artificial structures visible from space - Wikipedia",
+          "bailiff": {
+            "tier": "ADMITTED",
+            "fuzzy_match_score": 100.0,
+            "credibility_penalty": 0,
+            "meter_delta": 11.76,
+            "verification_strength": 0.94,
+            "rationale": "Verbatim optical resolution proof confirmed in SRC-2.",
+            "context_diff": null
+          },
+          "is_admitted": true,
+          "is_struck": false
+        },
+        "meter_score": 11.3,
+        "credibility": {
+          "prosecution": 100,
+          "defence": 75,
+          "prosecution_strikes": 0,
+          "defence_strikes": 1
+        }
+      }
+    },
+    {
+      "event": "objection_strike",
+      "trial_id": "tr_seed_case_2_great_wall",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "exhibit": {
+          "exhibit_id": "D-2",
+          "side": "defence",
+          "round": "opening",
+          "argument": "Under ideal lighting, orbital observers have occasionally discerned portions of the wall.",
+          "quote": "Even from low-Earth orbit at altitudes of 160 to 400 kilometers, the Great Wall is barely discernible under ideal lighting and weather conditions",
+          "source_id": "SRC-1",
+          "source_url": "https://www.nasa.gov/vision/space/workinginspace/great_wall.html",
+          "source_title": "China's Wall Less Great in View from Space — NASA",
+          "bailiff": {
+            "tier": "PERJURY_OVERREACH",
+            "fuzzy_match_score": 100.0,
+            "credibility_penalty": -10,
+            "meter_delta": -10.0,
+            "verification_strength": 0.35,
+            "rationale": "Quote applies strictly to low-Earth orbit (160–400 km) while emphasising it is 'barely discernible', not the Moon (384,400 km).",
+            "context_diff": null
+          },
+          "is_admitted": true,
+          "is_struck": false
+        },
+        "meter_score": 5.0,
+        "credibility": {
+          "prosecution": 100,
+          "defence": 65,
+          "prosecution_strikes": 0,
+          "defence_strikes": 2
+        }
+      }
+    },
+    {
+      "event": "phase_update",
+      "trial_id": "tr_seed_case_2_great_wall",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "phase": "cross_exam",
+        "message": "Counsels conducting cross-examination rebuttals..."
+      }
+    },
+    {
+      "event": "brief_submitted",
+      "trial_id": "tr_seed_case_2_great_wall",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "side": "prosecution",
+        "round": "cross_exam",
+        "thesis": "Defence fabricated an Apollo 11 confirmation quote (struck for Perjury) and conflated 400 km low-Earth orbit with 384,400 km Lunar distance.",
+        "exhibit_count": 1
+      }
+    },
+    {
+      "event": "brief_submitted",
+      "trial_id": "tr_seed_case_2_great_wall",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "side": "defence",
+        "round": "cross_exam",
+        "thesis": "Historical origins explain why the claim entered popular culture, though naked-eye visibility is restricted to low orbit.",
+        "exhibit_count": 1
+      }
+    },
+    {
+      "event": "phase_update",
+      "trial_id": "tr_seed_case_2_great_wall",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "phase": "bailiff",
+        "round": "cross_exam",
+        "message": "Bailiff auditing cross-examination exhibits..."
+      }
+    },
+    {
+      "event": "exhibit_admitted",
+      "trial_id": "tr_seed_case_2_great_wall",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "exhibit": {
+          "exhibit_id": "P-R1",
+          "side": "prosecution",
+          "round": "cross_exam",
+          "argument": "Even from low-Earth orbit, highways, cities, and airports are far easier to see—refuting 'the only man-made structure' premise too.",
+          "quote": "Conversely, from low-Earth orbit—not the Moon—many human structures such as highways, airports, dams, cities at night, and the greenhouses of Almeria are visible.",
+          "source_id": "SRC-2",
+          "source_url": "https://en.wikipedia.org/wiki/Artificial_structures_visible_from_space",
+          "source_title": "Artificial structures visible from space - Wikipedia",
+          "bailiff": {
+            "tier": "ADMITTED",
+            "fuzzy_match_score": 100.0,
+            "credibility_penalty": 0,
+            "meter_delta": 11.64,
+            "verification_strength": 0.91,
+            "rationale": "Verbatim quote refuting both halves of the myth.",
+            "context_diff": null
+          },
+          "is_admitted": true,
+          "is_struck": false
+        },
+        "meter_score": 5.0,
+        "credibility": {
+          "prosecution": 100,
+          "defence": 65,
+          "prosecution_strikes": 0,
+          "defence_strikes": 2
+        }
+      }
+    },
+    {
+      "event": "exhibit_admitted",
+      "trial_id": "tr_seed_case_2_great_wall",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "exhibit": {
+          "exhibit_id": "D-R1",
+          "side": "defence",
+          "round": "cross_exam",
+          "argument": "The claim originated as a pre-spaceflight popular belief long before orbital imagery clarified human visibility limits.",
+          "quote": "The claim that the Great Wall of China is visible from the Moon originated decades before spaceflight in 1932 Ripley's Believe It or Not! cartoons.",
+          "source_id": "SRC-2",
+          "source_url": "https://en.wikipedia.org/wiki/Artificial_structures_visible_from_space",
+          "source_title": "Artificial structures visible from space - Wikipedia",
+          "bailiff": {
+            "tier": "ADMITTED",
+            "fuzzy_match_score": 100.0,
+            "credibility_penalty": 0,
+            "meter_delta": 10.2,
+            "verification_strength": 0.55,
+            "rationale": "Accurate historical context quote.",
+            "context_diff": null
+          },
+          "is_admitted": true,
+          "is_struck": false
+        },
+        "meter_score": 15.2,
+        "credibility": {
+          "prosecution": 100,
+          "defence": 65,
+          "prosecution_strikes": 0,
+          "defence_strikes": 2
+        }
+      }
+    },
+    {
+      "event": "phase_update",
+      "trial_id": "tr_seed_case_2_great_wall",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "phase": "deliberation",
+        "message": "Blind 3-model jury deliberating on surviving evidence..."
+      }
+    },
+    {
+      "event": "juror_voted",
+      "trial_id": "tr_seed_case_2_great_wall",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "vote": {
+          "juror_id": "juror_1",
+          "model_id": "openai/gpt-oss-120b",
+          "model_family": "OpenAI GPT-OSS",
+          "used_fallback": false,
+          "verdict": "REFUTED",
+          "confidence": 0.97,
+          "decisive_exhibit_ids": [
+            "P-1",
+            "P-2",
+            "P-R1"
+          ],
+          "one_line_reasoning": "NASA, Apollo astronaut testimony, and basic angular-resolution physics (17,000x 20/20 acuity required) conclusively refute lunar visibility."
+        }
+      }
+    },
+    {
+      "event": "juror_voted",
+      "trial_id": "tr_seed_case_2_great_wall",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "vote": {
+          "juror_id": "juror_2",
+          "model_id": "qwen/qwen3.8-27b",
+          "model_family": "Alibaba Qwen",
+          "used_fallback": false,
+          "verdict": "REFUTED",
+          "confidence": 0.96,
+          "decisive_exhibit_ids": [
+            "P-1",
+            "P-2"
+          ],
+          "one_line_reasoning": "No human-built object is visible to the naked eye from 384,400 km away on the Moon; the 1932 pre-spaceflight myth is false."
+        }
+      }
+    },
+    {
+      "event": "juror_voted",
+      "trial_id": "tr_seed_case_2_great_wall",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "vote": {
+          "juror_id": "juror_3",
+          "model_id": "google/gemma-4-26b-a4b-it:free",
+          "model_family": "Google Gemma",
+          "used_fallback": false,
+          "verdict": "REFUTED",
+          "confidence": 0.95,
+          "decisive_exhibit_ids": [
+            "P-1",
+            "P-R1"
+          ],
+          "one_line_reasoning": "Refuted on both counts: invisible from the Moon, and even in low-Earth orbit many other structures are far more visible."
+        }
+      }
+    },
+    {
+      "event": "verdict_reached",
+      "trial_id": "tr_seed_case_2_great_wall",
+      "timestamp": "2026-12-23T04:00:00Z",
+      "data": {
+        "ruling": {
+          "consensus": "UNANIMOUS",
+          "final_verdict": "REFUTED",
+          "avg_confidence": 0.96,
+          "final_meter_score": 2.0,
+          "votes": [
+            {
+              "juror_id": "juror_1",
+              "model_id": "openai/gpt-oss-120b",
+              "model_family": "OpenAI GPT-OSS",
+              "used_fallback": false,
+              "verdict": "REFUTED",
+              "confidence": 0.97,
+              "decisive_exhibit_ids": [
+                "P-1",
+                "P-2",
+                "P-R1"
+              ],
+              "one_line_reasoning": "NASA, Apollo astronaut testimony, and basic angular-resolution physics (17,000x 20/20 acuity required) conclusively refute lunar visibility."
+            },
+            {
+              "juror_id": "juror_2",
+              "model_id": "qwen/qwen3.8-27b",
+              "model_family": "Alibaba Qwen",
+              "used_fallback": false,
+              "verdict": "REFUTED",
+              "confidence": 0.96,
+              "decisive_exhibit_ids": [
+                "P-1",
+                "P-2"
+              ],
+              "one_line_reasoning": "No human-built object is visible to the naked eye from 384,400 km away on the Moon; the 1932 pre-spaceflight myth is false."
+            },
+            {
+              "juror_id": "juror_3",
+              "model_id": "google/gemma-4-26b-a4b-it:free",
+              "model_family": "Google Gemma",
+              "used_fallback": false,
+              "verdict": "REFUTED",
+              "confidence": 0.95,
+              "decisive_exhibit_ids": [
+                "P-1",
+                "P-R1"
+              ],
+              "one_line_reasoning": "Refuted on both counts: invisible from the Moon, and even in low-Earth orbit many other structures are far more visible."
+            }
+          ],
+          "dissenting_vote": null,
+          "contradiction_summary": null
+        },
+        "credibility": {
+          "prosecution": 100,
+          "defence": 65,
+          "prosecution_strikes": 0,
+          "defence_strikes": 2
+        },
+        "total_duration_ms": 6920
+      }
+    }
+  ]
+}
