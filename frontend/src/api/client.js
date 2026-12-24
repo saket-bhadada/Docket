@@ -8,10 +8,19 @@
 const rawEnvBase =
   (typeof import.meta !== "undefined" &&
     import.meta.env &&
-    import.meta.env.VITE_API_BASE_URL) ||
+    String(import.meta.env.VITE_API_BASE_URL || "").trim()) ||
   "http://127.0.0.1:8000";
 
-export const API_BASE = String(rawEnvBase).replace(/\/$/, "");
+export const API_BASE = rawEnvBase.replace(/\/+$/, "");
+
+export function isLocalhostApiOnRemoteHost() {
+  if (typeof window === "undefined") return false;
+  const host = window.location.hostname;
+  const isRemotePage = host !== "localhost" && host !== "127.0.0.1";
+  const isLocalApi =
+    API_BASE.includes("127.0.0.1") || API_BASE.includes("localhost");
+  return isRemotePage && isLocalApi;
+}
 
 /**
  * Pure SSE frame splitter tolerant of arbitrary network chunk splits and
@@ -340,9 +349,12 @@ export async function streamTrial({
     if (err?.name === "AbortError" || signal?.aborted) {
       return;
     }
+    const message = isLocalhostApiOnRemoteHost()
+      ? "Frontend build is still pointing to http://127.0.0.1:8000. Set VITE_API_BASE_URL in Vercel Environment Variables to your Render HTTPS URL and redeploy without build cache."
+      : err?.message || "Connection to PERJURY backend interrupted.";
     onError?.({
       code: "NETWORK_ERROR",
-      message: err?.message || "Connection to PERJURY backend interrupted.",
+      message,
       recoverable: true,
     });
   }

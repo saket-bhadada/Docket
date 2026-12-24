@@ -126,7 +126,7 @@ CREDIBILITY_PENALTIES: dict[str, int] = {
 # ---------------------------------------------------------------------------
 # CORS defaults
 # ---------------------------------------------------------------------------
-DEFAULT_ALLOWED_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
+DEFAULT_ALLOWED_ORIGINS = "https://perjury-nu.vercel.app,http://localhost:5173,http://127.0.0.1:5173"
 DEFAULT_ALLOWED_ORIGIN_REGEX = r"^https://.*\.vercel\.app$"
 
 
@@ -202,6 +202,8 @@ class Settings(BaseSettings):
     @property
     def effective_origin_regex(self) -> str | None:
         cleaned = self.allowed_origin_regex.strip().strip("\"'").strip()
+        if cleaned:
+            cleaned = cleaned.replace("\\\\.", "\\.")
         return cleaned or None
 
     def api_key_for(self, provider: str) -> str:

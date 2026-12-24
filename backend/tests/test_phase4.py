@@ -719,6 +719,8 @@ async def test_cors_preflight_allows_vercel_origin_and_exposes_headers() -> None
     )
     assert s.allowed_origins_list == ["https://perjury.app", "http://localhost:5173"]
     assert s.effective_origin_regex == r"^https://.*\.vercel\.app$"
+    s_double = Settings(_env_file=None, allowed_origin_regex=r"^https://.*\\.vercel\\.app$")
+    assert s_double.effective_origin_regex == r"^https://.*\.vercel\.app$"
 
     transport = httpx.ASGITransport(app=main_module.app)
     async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:

@@ -1,6 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Loader2 } from "lucide-react";
-import { API_BASE, fetchCachedCases, fetchHealth } from "./api/client.js";
+import {
+  API_BASE,
+  fetchCachedCases,
+  fetchHealth,
+  isLocalhostApiOnRemoteHost,
+} from "./api/client.js";
 import { useTrialStream } from "./hooks/useTrialStream.js";
 import { buildAgentTranscript } from "./utils/agentTranscript.js";
 import CaseInputBar from "./components/CaseInputBar.jsx";
@@ -99,12 +104,25 @@ export default function App() {
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
-  // Render Free-Tier Cold-Start Resilience (3s notice + 4s x 6 retries + auto /api/cases refresh)
+  // Render Free-Tier Cold-Start Resilience (3s notice + 4s x 15 retries + auto /api/cases refresh)
   useEffect(() => {
+    if (isLocalhostApiOnRemoteHost()) {
+      console.error(
+        `PERJURY misconfiguration: VITE_API_BASE_URL is not set for remote host (${API_BASE}). Set VITE_API_BASE_URL in Vercel Environment Variables and redeploy without build cache.`
+      );
+      setWakingBackend(false);
+      setHealthInfo({
+        checked: true,
+        online: false,
+        phase: null,
+      });
+      return undefined;
+    }
+
     let cancelled = false;
     let retryTimer = null;
     const activeController = { current: null };
-    const MAX_RETRIES = 6;
+    const MAX_RETRIES = 15;
     const RETRY_INTERVAL_MS = 4000;
 
     const coldStartTimer = setTimeout(() => {
@@ -255,13 +273,43 @@ export default function App() {
   const isIdle = state.status === "idle";
   const effectiveMode = isIdle ? draftMode : state.mode || draftMode;
 
+  const handleRetryHealth = useCallback(async () => {
+    if (wakingBackend || healthInfo.online) return;
+    setWakingBackend(true);
+    try {
+      const data = await fetchHealth({ timeoutMs: 12000 });
+      if (data?.status === "ok") {
+        setHealthInfo({
+          checked: true,
+          online: true,
+          phase: data?.phase ?? null,
+        });
+        setCasesRefreshKey((k) => k + 1);
+      } else {
+        setHealthInfo({
+          checked: true,
+          online: false,
+          phase: null,
+        });
+      }
+    } catch {
+      setHealthInfo({
+        checked: true,
+        online: false,
+        phase: null,
+      });
+    } finally {
+      setWakingBackend(false);
+    }
+  }, [healthInfo.online, wakingBackend]);
+
   const statusTooltip = wakingBackend
     ? `Waking courtroom server (${API_BASE})...`
     : !healthInfo.checked
     ? `Checking courtroom server (${API_BASE})...`
     : healthInfo.online
     ? `Server Online (${API_BASE})`
-    : `Server Offline (${API_BASE})`;
+    : `Server Offline (${API_BASE}) — click to retry`;
 
   return (
     <div className="courtroom-backdrop min-h-screen bg-[#060608] text-zinc-200">
@@ -283,37 +331,45 @@ export default function App() {
               </span>
             </button>
 
-            <span
-              title={statusTooltip}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] transition ${
-                wakingBackend
-                  ? "border-white/15 bg-white/[0.06] text-zinc-200"
-                  : "border-white/[0.08] bg-[#0d0e12] text-zinc-400"
-              }`}
-            >
-              {wakingBackend ? (
-                <Loader2 className="h-2.5 w-2.5 animate-spin text-zinc-300" />
-              ) : (
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    !healthInfo.checked
-                      ? "animate-pulse bg-amber-400"
-                      : healthInfo.online
-                      ? "bg-emerald-400"
-                      : "bg-red-500"
-                  }`}
-                />
-              )}
-              <span className={wakingBackend ? "inline" : "hidden sm:inline"}>
-                {wakingBackend
-                  ? "Waking courtroom server..."
-                  : !healthInfo.checked
-                  ? "Sync"
-                  : healthInfo.online
-                  ? "Live"
-                  : "Offline"}
+            {healthInfo.checked && !healthInfo.online && !wakingBackend ? (
+              <button
+                type="button"
+                onClick={handleRetryHealth}
+                title={statusTooltip}
+                className="inline-flex items-center gap-1.5 rounded-full border border-red-500/30 bg-[#0d0e12] px-2.5 py-0.5 font-mono text-[10px] text-zinc-300 transition hover:border-red-400/60 hover:text-white"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
+                <span className="hidden sm:inline">Offline · Retry</span>
+              </button>
+            ) : (
+              <span
+                title={statusTooltip}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] transition ${
+                  wakingBackend
+                    ? "border-white/15 bg-white/[0.06] text-zinc-200"
+                    : "border-white/[0.08] bg-[#0d0e12] text-zinc-400"
+                }`}
+              >
+                {wakingBackend ? (
+                  <Loader2 className="h-2.5 w-2.5 animate-spin text-zinc-300" />
+                ) : (
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      !healthInfo.checked
+                        ? "animate-pulse bg-amber-400"
+                        : "bg-emerald-400"
+                    }`}
+                  />
+                )}
+                <span className={wakingBackend ? "inline" : "hidden sm:inline"}>
+                  {wakingBackend
+                    ? "Waking courtroom server..."
+                    : !healthInfo.checked
+                    ? "Sync"
+                    : "Live"}
+                </span>
               </span>
-            </span>
+            )}
           </div>
 
           {/* Center: Clean 3-View Segmented Switcher */}
